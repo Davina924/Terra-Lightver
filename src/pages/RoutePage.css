@@ -1,0 +1,64 @@
+.route-page {
+  min-height: 100%;
+  padding: 28px 32px 44px;
+  background: #f7faf9;
+  color: #0f172a;
+}
+
+.route-page-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 22px;
+  max-width: 1400px;
+  margin: 0 auto 22px;
+}
+
+.route-back,
+.route-google-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.route-back { background: #e2e8f0; color: #334155; }
+.route-google-button { background: #0f766e; color: #fff; }
+.route-kicker { margin: 0 0 5px; color: #0f766e; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.route-page h1 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 2rem); }
+.route-page h1 span { color: #0f766e; }
+.route-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; max-width: 1400px; margin: 0 auto; }
+.route-page-map .risk-map { height: min(70vh, 650px); margin: 0; }
+.route-page-summary { align-self: start; padding: 20px; border: 1px solid #dbe5e2; border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(15, 23, 42, .06); }
+.route-metric { display: grid; gap: 3px; padding: 14px 0; border-bottom: 1px solid #e2e8f0; }
+.route-metric strong { color: #0f766e; font-size: 1.35rem; }
+.route-metric span, .route-summary-note { color: #64748b; font-size: 12px; line-height: 1.5; }
+.route-risk-switch { display: flex; gap: 6px; margin: 18px 0 12px; padding: 4px; border-radius: 10px; background: #f1f5f9; }
+.route-risk-switch button { flex: 1; padding: 8px; border: 0; border-radius: 7px; background: transparent; color: #64748b; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.route-risk-switch button.active { background: #0f766e; color: #fff; }
+.route-sample-note { color: #b45309; font-size: 11px; font-weight: 700; line-height: 1.5; }
+.route-district-list { display: grid; gap: 8px; margin-top: 18px; }
+.route-district-list > strong { font-size: 12px; }
+.route-risk-counts { display: flex; flex-wrap: wrap; gap: 5px; }
+.route-risk-count { padding: 4px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+.route-risk-count-tinggi { background: #fee2e2; color: #b91c1c; }
+.route-risk-count-sedang { background: #fef3c7; color: #92400e; }
+.route-risk-count-rendah { background: #dcfce7; color: #166534; }
+.route-district-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px solid #e2e8f0; }
+.route-district-item > span { display: grid; width: 21px; height: 21px; flex: 0 0 21px; place-items: center; border-radius: 50%; background: #ccfbf1; color: #0f766e; font-size: 10px; font-weight: 800; }
+.route-district-item strong, .route-district-item small { display: block; }
+.route-district-item strong { font-size: 12px; }
+.route-district-item small { margin-top: 2px; color: #64748b; font-size: 10px; }
+.route-empty { display: grid; place-items: center; }
+
+@media (max-width: 850px) {
+  .route-page { padding: 18px 14px 30px; }
+  .route-page-header { grid-template-columns: 1fr; gap: 12px; }
+  .route-page-header .route-google-button { justify-self: start; }
+  .route-page-grid { grid-template-columns: 1fr; }
+  .route-page-map .risk-map { height: 520px; }
+}

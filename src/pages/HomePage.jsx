@@ -4,6 +4,66 @@ import './HomePage.css';
 import SearchModal from '../components/SearchModal.jsx'; 
 import { loadLocations } from '../data/loadDatasets.js';
 import indonesiaMapUrl from '../assets/indonesia-map.svg';
+import { cariLokasi, ambilRute } from '../data/routing.js';
+
+function LocationAutocomplete({ label, value, onChange, onSelect, placeholder }) {
+  const [suggestions, setSuggestions] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const query = value.trim();
+    if (query.length < 3) return undefined;
+
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      try {
+        setSuggestions(await cariLokasi(query));
+      } catch {
+        setSuggestions([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 650);
+
+    return () => clearTimeout(timer);
+  }, [value]);
+
+  const visibleSuggestions = value.trim().length >= 3 ? suggestions : [];
+
+  return (
+    <label className="journey-location-field">
+      <span>{label}</span>
+      <input
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+          onSelect(null);
+        }}
+        placeholder={placeholder}
+        autoComplete="off"
+      />
+      {(loading || visibleSuggestions.length > 0) && (
+        <div className="location-suggestions" role="listbox">
+          {loading && <p className="location-suggestions-state">Mencari lokasi...</p>}
+          {!loading && visibleSuggestions.map((suggestion) => (
+            <button
+              type="button"
+              key={`${suggestion.lat}-${suggestion.lon}-${suggestion.label}`}
+              onClick={() => {
+                onChange(suggestion.label);
+                onSelect(suggestion);
+                setSuggestions([]);
+              }}
+            >
+              <strong>{suggestion.label.split(',')[0]}</strong>
+              <small>{suggestion.label}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    </label>
+  );
+}
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -12,6 +72,13 @@ export default function HomePage() {
   const [locationsLoadError, setLocationsLoadError] = useState('');
   const [selection, setSelection] = useState({ provinsi: null, kabupaten: null, kecamatan: null });
   const [searchQuery, setSearchQuery] = useState('');
+  const [checkMode, setCheckMode] = useState('wilayah');
+  const [routeOrigin, setRouteOrigin] = useState('');
+  const [routeDestination, setRouteDestination] = useState('');
+  const [selectedOrigin, setSelectedOrigin] = useState(null);
+  const [selectedDestination, setSelectedDestination] = useState(null);
+  const [routeError, setRouteError] = useState('');
+  const [routeLoading, setRouteLoading] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -65,6 +132,31 @@ export default function HomePage() {
     || selection.provinsi?.name
     || '';
 
+  const handleRouteSubmit = async (event) => {
+    event.preventDefault();
+    if (!routeOrigin.trim() || !routeDestination.trim()) {
+      setRouteError('Isi lokasi asal dan tujuan terlebih dahulu.');
+      return;
+    }
+    setRouteLoading(true);
+    setRouteError('');
+    try {
+      if (!selectedOrigin || !selectedDestination) {
+        throw new Error('Pilih asal dan tujuan dari hasil pencarian terlebih dahulu.');
+      }
+      const origin = selectedOrigin;
+      const destination = selectedDestination;
+      const route = await ambilRute(origin, destination);
+      navigate('/route', { state: { route: { ...route, origin, destination } } });
+    } catch (error) {
+      setRouteError(error.message || 'Rute gagal dicari.');
+    } finally {
+      setRouteLoading(false);
+    }
+  };
+
+  const isRouteReady = Boolean(selectedOrigin && selectedDestination);
+
   return (
     <div className="home-container">
       <div className="home-overlay">
@@ -88,6 +180,48 @@ export default function HomePage() {
           </div>
         </div>
 
+        <div className="check-mode-card">
+          <p className="check-mode-label">MAU CEK APA HARI INI?</p>
+          <div className="check-mode-options" role="tablist" aria-label="Pilih jenis pengecekan">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={checkMode === 'wilayah'}
+              className={`check-mode-option ${checkMode === 'wilayah' ? 'active' : ''}`}
+              onClick={() => setCheckMode('wilayah')}
+            >
+              <span className="check-mode-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M12 21s7-6.1 7-12A7 7 0 0 0 5 9c0 5.9 7 12 7 12Z" />
+                  <circle cx="12" cy="9" r="2.4" />
+                </svg>
+              </span>
+              <span>
+                <strong>Cek Wilayah</strong>
+                <small>Lihat kerawanan satu kecamatan, kabupaten, atau provinsi.</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={checkMode === 'perjalanan'}
+              className={`check-mode-option ${checkMode === 'perjalanan' ? 'active' : ''}`}
+              onClick={() => setCheckMode('perjalanan')}
+            >
+              <span className="check-mode-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M5 19 19 5M9 5h10v10" />
+                </svg>
+              </span>
+              <span>
+                <strong>Cek Perjalanan</strong>
+                <small>Analisis kecamatan yang dilewati dari asal ke tujuan.</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {checkMode === 'wilayah' ? (
         <div className="search-card" style={{ position: 'relative' }}>
           <label className="search-label">PILIH LOKASI WILAYAH</label>
 
@@ -135,8 +269,41 @@ export default function HomePage() {
             {isReadyToSubmit ? `Analisis Kerawanan ${displayLocation} ➔` : 'Pilih minimal satu wilayah untuk melanjutkan'}
           </button>
         </div>
+        ) : (
+          <div className="journey-start-card">
+            <form onSubmit={handleRouteSubmit}>
+              <p className="search-label">CEK KERAWANAN SEPANJANG PERJALANAN</p>
+              <h2>Masukkan asal dan tujuan perjalanan.</h2>
+              <p>Gunakan nama tempat, alamat, atau lokasi yang mudah dikenali agar titik rute lebih spesifik.</p>
+              <div className="journey-fields">
+                <LocationAutocomplete
+                  label="Berangkat dari"
+                  value={routeOrigin}
+                  onChange={setRouteOrigin}
+                  onSelect={setSelectedOrigin}
+                  placeholder="Contoh: Stasiun Bandung"
+                />
+                <LocationAutocomplete
+                  label="Menuju"
+                  value={routeDestination}
+                  onChange={setRouteDestination}
+                  onSelect={setSelectedDestination}
+                  placeholder="Contoh: Kawah Putih"
+                />
+              </div>
+              {routeError && <p className="journey-error" role="alert">{routeError}</p>}
+              <button
+                className={`btn-submit ${isRouteReady ? 'active-emerald' : 'disabled'}`}
+                type="submit"
+                disabled={routeLoading || !isRouteReady}
+              >
+                {routeLoading ? 'Mencari rute...' : 'Cek rute dan kerawanan ➔'}
+              </button>
+            </form>
+          </div>
+        )}
 
-        <div className="quick-select-section">
+        {checkMode === 'wilayah' && <div className="quick-select-section">
           <p className="quick-select-title">Pilihan cepat</p>
           <div className="quick-buttons">
             <button className="btn-quick" onClick={handleQuickSelectIndonesia}>Seluruh Indonesia</button>
@@ -146,7 +313,7 @@ export default function HomePage() {
             <button className="btn-quick" onClick={() => handleQuickSelect("Jawa Timur")}>Jawa Timur</button>
             <button className="btn-quick" onClick={() => handleQuickSelect("Banten")}>Banten</button>
           </div>
-        </div>
+        </div>}
 
       </div>
     </div>

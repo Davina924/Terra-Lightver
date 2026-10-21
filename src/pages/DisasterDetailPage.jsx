@@ -76,6 +76,7 @@ export default function DisasterDetailPage() {
 
   // ── 1. Nama wilayah dari halaman sebelumnya ─────────────────────────
   const dataTarget = state?.dataTarget;
+  const isJourneyMode = state?.mode === 'perjalanan';
   const isIndonesia = dataTarget?.scope === 'indonesia';
   const provName = isIndonesia ? 'Indonesia' : dataTarget?.provinsi?.name || state?.lokasi || 'Jawa Barat';
   const kabName = dataTarget?.kabupaten?.name || '';
@@ -334,6 +335,7 @@ export default function DisasterDetailPage() {
               kodeFokus={kodeFokus}
               kodeTerpilih={kecObj ? kodeTanpaTitik(kecObj.kode) : null}
               dataContoh={dataContoh}
+              showRoutePlanner={isJourneyMode}
             >
               <div className="map-overlay-info">
                 <h3>Fokus Wilayah {targetName.replace(/(Kec\. |Kab\. )/g, '')}</h3>
