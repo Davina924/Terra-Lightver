@@ -57,6 +57,8 @@ function buildLocations(provincesCsv, districtsCsv, subdistrictsCsv) {
 
     district.kecamatan.push({
       id: String(row.kode_bps || row.kode_kemendagri).trim(),
+      // Kode Kemendagri (mis. 35.22.11) = kunci penghubung ke peta & hasil model
+      kode: String(row.kode_kemendagri ?? '').trim(),
       name: displayName(row.nama_bps || row.nama_kemendagri),
       type: 'kecamatan',
     });
@@ -146,6 +148,61 @@ export function loadFloodEvents() {
   }
 
   return floodEventsPromise;
+}
+
+// ── Hasil klasifikasi kerawanan (sekarang DATA CONTOH, lihat config.js) ──
+const kerawananPromises = {};
+
+export function loadKerawanan(jenis) {
+  if (!kerawananPromises[jenis]) {
+    kerawananPromises[jenis] = fetch(`/data/kerawanan_${jenis}.csv`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Data kerawanan ${jenis} gagal dimuat.`);
+        return response.text();
+      })
+      .then((text) => {
+        const map = new Map();
+        for (const row of parseCsv(text)) {
+          const faktor = [1, 2, 3]
+            .filter((i) => row[`faktor_${i}`])
+            .map((i) => ({ nama: row[`faktor_${i}`], persen: Number(row[`persen_${i}`]) || 0 }));
+          map.set(kodeTanpaTitik(row.kode_kec), {
+            kelas: String(row.kelas).trim().toLowerCase(),
+            skor: Number(row.skor),
+            faktor,
+          });
+        }
+        return map;
+      })
+      .catch((error) => {
+        delete kerawananPromises[jenis];
+        throw error;
+      });
+  }
+  return kerawananPromises[jenis];
+}
+
+// ── Batas kecamatan per provinsi: public/geo/<2 digit kode provinsi>.json ──
+const geoPromises = {};
+
+function loadGeoSatuProvinsi(kodeProv) {
+  if (!geoPromises[kodeProv]) {
+    geoPromises[kodeProv] = fetch(`/geo/${kodeProv}.json`)
+      .then((response) => (response.ok ? response.json() : { features: [] }))
+      .catch(() => ({ features: [] }));
+  }
+  return geoPromises[kodeProv];
+}
+
+// Satu provinsi bisa butuh >1 file (mis. provinsi hasil pemekaran Papua)
+export async function loadGeoProvinsi(daftarKodeProv) {
+  const hasil = await Promise.all(daftarKodeProv.map(loadGeoSatuProvinsi));
+  return { type: 'FeatureCollection', features: hasil.flatMap((fc) => fc.features ?? []) };
+}
+
+// "35.22.11" → "352211" (format peta tidak pakai titik)
+export function kodeTanpaTitik(kode) {
+  return String(kode ?? '').replace(/\./g, '').trim();
 }
 
 export { normalizeRegionName };

@@ -22,7 +22,8 @@ export default function Header() {
             alt="Bendera Indonesia" 
             style={{ width: '24px', height: '16px', borderRadius: '2px', objectFit: 'cover', border: '1px solid #e5e7eb' }} 
           />
-          <span className="instansi-text">ID | BNPB INDONESIA</span>
+          {/* Bukan situs resmi BNPB, jadi jangan pakai nama instansi */}
+          <span className="instansi-text">Tugas Akhir · Sistem Informasi ITS</span>
         </div>
       </div>
     </header>

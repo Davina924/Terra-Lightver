@@ -11,6 +11,7 @@ export default function HomePage() {
   const [locationsData, setLocationsData] = useState([]);
   const [locationsLoadError, setLocationsLoadError] = useState('');
   const [selection, setSelection] = useState({ provinsi: null, kabupaten: null, kecamatan: null });
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -42,15 +43,27 @@ export default function HomePage() {
   }, [isModalOpen]);
 
   const handleSelectionChange = (newSelection) => setSelection(newSelection);
-  const handleQuickSelect = (prov) => navigate('/detail', { state: { lokasi: prov, tipe: 'provinsi' } });
+  const handleQuickSelect = (prov) => navigate('/detail', {
+    state: { dataTarget: { provinsi: { name: prov }, kabupaten: null, kecamatan: null } },
+  });
+  const handleQuickSelectIndonesia = () => navigate('/detail', {
+    state: { dataTarget: { scope: 'indonesia' } },
+  });
   
   const clearAll = (e) => {
     e.stopPropagation();
     setSelection({ provinsi: null, kabupaten: null, kecamatan: null });
+    setSearchQuery('');
+    setIsModalOpen(false);
   };
 
-  const isReadyToSubmit = selection.provinsi !== null;
-  const displayLocation = selection.kecamatan?.name || selection.kabupaten?.name || selection.provinsi?.name || '';
+  const isReadyToSubmit = selection.provinsi !== null || selection.scope === 'indonesia';
+  const displayLocation = selection.scope === 'indonesia'
+    ? 'Seluruh Indonesia'
+    : selection.kecamatan?.name
+    || selection.kabupaten?.name
+    || selection.provinsi?.name
+    || '';
 
   return (
     <div className="home-container">
@@ -79,16 +92,23 @@ export default function HomePage() {
           <label className="search-label">PILIH LOKASI WILAYAH</label>
 
           <div className="input-box" onClick={() => setIsModalOpen(true)} style={{ cursor: 'pointer' }}>
-            <input 
+            <input
               type="text" 
-              placeholder="Cari provinsi, kabupaten/kota, atau kecamatan..." 
+              placeholder="Cari provinsi, kabupaten/kota, atau kecamatan..."
               className="location-input"
-              readOnly 
-              value={displayLocation}
-              style={{ cursor: 'pointer' }}
+              value={isModalOpen ? searchQuery : displayLocation}
+              onFocus={() => {
+                setSearchQuery('');
+                setIsModalOpen(true);
+              }}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setIsModalOpen(true);
+              }}
+              aria-label="Cari provinsi atau kabupaten/kota"
             />
 
-            {displayLocation && (
+            {(displayLocation || searchQuery) && (
               <button type="button" className="btn-clear-input" onClick={clearAll} aria-label="Hapus lokasi">
                 ✕
               </button>
@@ -97,17 +117,20 @@ export default function HomePage() {
 
           {isModalOpen && (
             <SearchModal 
-              onClose={() => setIsModalOpen(false)} 
+              onClose={() => setIsModalOpen(false)}
               onSelectionChange={handleSelectionChange}
               currentSelection={selection}
               locationsData={locationsData}
               locationsLoadError={locationsLoadError}
+              searchQuery={searchQuery}
+              onSearchQueryChange={setSearchQuery}
             />
           )}
 
           <button 
             className={`btn-submit ${isReadyToSubmit ? 'active-emerald' : 'disabled'}`}
-            onClick={() => isReadyToSubmit && navigate('/detail', { state: { dataTarget: selection } })}
+            disabled={!isReadyToSubmit}
+            onClick={() => navigate('/detail', { state: { dataTarget: selection } })}
           >
             {isReadyToSubmit ? `Analisis Kerawanan ${displayLocation} ➔` : 'Pilih minimal satu wilayah untuk melanjutkan'}
           </button>
@@ -116,9 +139,12 @@ export default function HomePage() {
         <div className="quick-select-section">
           <p className="quick-select-title">Pilihan cepat</p>
           <div className="quick-buttons">
+            <button className="btn-quick" onClick={handleQuickSelectIndonesia}>Seluruh Indonesia</button>
+            <button className="btn-quick" onClick={() => handleQuickSelect("Sumatera Utara")}>Sumatera Utara</button>
             <button className="btn-quick" onClick={() => handleQuickSelect("Jawa Barat")}>Jawa Barat</button>
             <button className="btn-quick" onClick={() => handleQuickSelect("Jawa Tengah")}>Jawa Tengah</button>
             <button className="btn-quick" onClick={() => handleQuickSelect("Jawa Timur")}>Jawa Timur</button>
+            <button className="btn-quick" onClick={() => handleQuickSelect("Banten")}>Banten</button>
           </div>
         </div>
 

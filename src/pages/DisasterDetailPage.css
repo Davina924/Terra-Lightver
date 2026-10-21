@@ -136,12 +136,24 @@
 
 .history-stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 14px;
+  text-align: center;
+}
+
+.stat-reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
 .stat-label {
+  display: flex;
+  justify-content: center;
+  min-height: 30px;
+  align-items: flex-start;
   font-size: 11px;
   color: #64748b;
   font-weight: 800;
@@ -159,9 +171,21 @@
   font-family: 'Manrope', sans-serif;
 }
 
+.stat-number {
+  color: #2563eb;
+}
+
+.stat-unit {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
 .annual-chart-wrap {
   width: 100%;
-  margin-top: 8px;
+  max-width: 360px;
+  margin: 8px auto 0;
 }
 
 .annual-chart {
@@ -457,7 +481,6 @@
     gap: 12px;
   }
 
-  .history-stats,
   .mitigation-grid {
     grid-template-columns: 1fr;
   }
@@ -471,5 +494,84 @@
   .classification-score {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+/* ── Tambahan: peta & hasil klasifikasi ── */
+.classification-card {
+  position: relative;
+}
+
+.sample-tag {
+  position: absolute;
+  top: -11px;
+  right: 16px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.class-breakdown {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.class-breakdown-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.class-breakdown-row strong {
+  margin-left: auto;
+  color: #111827;
+}
+
+.class-breakdown .legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.factors-note {
+  margin: -4px 0 14px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.mitigation-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mitigation-item > div:last-child {
+  min-width: 0;
+}
+
+.emergency-line {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: #334155;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mitigation-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .mitigation-grid {
+    grid-template-columns: 1fr;
   }
 }
