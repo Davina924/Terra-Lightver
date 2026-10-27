@@ -96,6 +96,12 @@ export default function RoutePage() {
           <p className="route-kicker">Ringkasan jalur</p>
           <div className="route-metric"><strong>{(route.distance / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} km</strong><span>jarak berkendara</span></div>
           <div className="route-metric"><strong>± {Math.round(route.duration / 60)} menit</strong><span>perkiraan waktu</span></div>
+          {route.departureDate && route.departureTime && (
+            <div className="route-metric">
+              <strong>{new Date(`${route.departureDate}T${route.departureTime}`).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</strong>
+              <span>berangkat pukul {route.departureTime}</span>
+            </div>
+          )}
           <div className="route-risk-switch" role="group" aria-label="Pilih jenis bencana">
             <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>Banjir</button>
             <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>

@@ -275,9 +275,44 @@
   margin-top: 14px;
 }
 
+.journey-schedule-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .journey-fields label {
   display: grid;
   gap: 5px;
+}
+
+.journey-schedule-field {
+  display: grid;
+  gap: 5px;
+}
+
+.journey-schedule-field > span {
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.journey-schedule-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  outline: none;
+}
+
+.journey-schedule-field input:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
 
 .journey-location-field {
@@ -517,6 +552,11 @@
 
   .hero-subtitle {
     margin: 0 auto;
+  }
+
+  .journey-fields,
+  .journey-schedule-fields {
+    grid-template-columns: 1fr;
   }
 
   .hero-highlights {

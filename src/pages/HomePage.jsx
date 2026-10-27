@@ -4,7 +4,7 @@ import './HomePage.css';
 import SearchModal from '../components/SearchModal.jsx'; 
 import { loadLocations } from '../data/loadDatasets.js';
 import indonesiaMapUrl from '../assets/indonesia-map.svg';
-import { cariLokasi, ambilRute } from '../data/routing.js';
+import { cariLokasi, cariKoordinat, ambilRute } from '../data/routing.js';
 
 function LocationAutocomplete({ label, value, onChange, onSelect, placeholder }) {
   const [suggestions, setSuggestions] = useState([]);
@@ -77,6 +77,8 @@ export default function HomePage() {
   const [routeDestination, setRouteDestination] = useState('');
   const [selectedOrigin, setSelectedOrigin] = useState(null);
   const [selectedDestination, setSelectedDestination] = useState(null);
+  const [departureDate, setDepartureDate] = useState('');
+  const [departureTime, setDepartureTime] = useState('');
   const [routeError, setRouteError] = useState('');
   const [routeLoading, setRouteLoading] = useState(false);
 
@@ -138,16 +140,29 @@ export default function HomePage() {
       setRouteError('Isi lokasi asal dan tujuan terlebih dahulu.');
       return;
     }
+    if (!departureDate || !departureTime) {
+      setRouteError('Isi tanggal dan jam keberangkatan terlebih dahulu.');
+      return;
+    }
     setRouteLoading(true);
     setRouteError('');
     try {
-      if (!selectedOrigin || !selectedDestination) {
-        throw new Error('Pilih asal dan tujuan dari hasil pencarian terlebih dahulu.');
-      }
-      const origin = selectedOrigin;
-      const destination = selectedDestination;
+      const [origin, destination] = await Promise.all([
+        selectedOrigin || cariKoordinat(routeOrigin),
+        selectedDestination || cariKoordinat(routeDestination),
+      ]);
       const route = await ambilRute(origin, destination);
-      navigate('/route', { state: { route: { ...route, origin, destination } } });
+      navigate('/route', {
+        state: {
+          route: {
+            ...route,
+            origin,
+            destination,
+            departureDate,
+            departureTime,
+          },
+        },
+      });
     } catch (error) {
       setRouteError(error.message || 'Rute gagal dicari.');
     } finally {
@@ -155,7 +170,12 @@ export default function HomePage() {
     }
   };
 
-  const isRouteReady = Boolean(selectedOrigin && selectedDestination);
+  const isRouteReady = Boolean(
+    routeOrigin.trim()
+    && routeDestination.trim()
+    && departureDate
+    && departureTime,
+  );
 
   return (
     <div className="home-container">
@@ -290,6 +310,27 @@ export default function HomePage() {
                   onSelect={setSelectedDestination}
                   placeholder="Contoh: Kawah Putih"
                 />
+              </div>
+              <div className="journey-schedule-fields">
+                <label className="journey-schedule-field">
+                  <span>Tanggal keberangkatan</span>
+                  <input
+                    type="date"
+                    value={departureDate}
+                    min={new Date().toISOString().slice(0, 10)}
+                    onChange={(event) => setDepartureDate(event.target.value)}
+                    required
+                  />
+                </label>
+                <label className="journey-schedule-field">
+                  <span>Jam keberangkatan</span>
+                  <input
+                    type="time"
+                    value={departureTime}
+                    onChange={(event) => setDepartureTime(event.target.value)}
+                    required
+                  />
+                </label>
               </div>
               {routeError && <p className="journey-error" role="alert">{routeError}</p>}
               <button
