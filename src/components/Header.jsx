@@ -1,6 +1,6 @@
 import './Header.css';
-// 1. Import gambar dari folder assets (pastikan nama file sesuai huruf besar/kecilnya)
 import flagIndonesia from '../assets/Flag_of_Indonesia.png'; 
+import logoBpbd from '../assets/logo_bpbd.png';
 
 export default function Header() {
   return (
@@ -24,6 +24,13 @@ export default function Header() {
           />
           {/* Bukan situs resmi BNPB, jadi jangan pakai nama instansi */}
           <span className="instansi-text">Tugas Akhir · Sistem Informasi ITS</span>
+        </div>
+        <div className="header-partner">
+          <img src={logoBpbd} alt="Logo BPBD Jawa Timur" />
+          <span>
+            <small>Dalam pendampingan</small>
+            <strong>BPBD Jawa Timur</strong>
+          </span>
         </div>
       </div>
     </header>
