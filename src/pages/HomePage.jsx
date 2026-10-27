@@ -4,6 +4,7 @@ import './HomePage.css';
 import SearchModal from '../components/SearchModal.jsx'; 
 import { loadLocations } from '../data/loadDatasets.js';
 import indonesiaMapUrl from '../assets/indonesia-map.svg';
+import logoBpbd from '../assets/logo_bpbd.png';
 import { cariLokasi, cariKoordinat, ambilRute } from '../data/routing.js';
 
 function LocationAutocomplete({ label, value, onChange, onSelect, placeholder }) {
@@ -355,6 +356,15 @@ export default function HomePage() {
             <button className="btn-quick" onClick={() => handleQuickSelect("Banten")}>Banten</button>
           </div>
         </div>}
+
+        <div className="trust-strip" aria-label="Pendampingan BPBD Jawa Timur">
+          <img className="trust-logo" src={logoBpbd} alt="Logo BPBD Jawa Timur" />
+          <div className="trust-copy">
+            <span className="trust-kicker">Dikaji dan disusun dalam pendampingan</span>
+            <strong>BPBD Jawa Timur</strong>
+          </div>
+          <span className="trust-check" aria-hidden="true">✓</span>
+        </div>
 
       </div>
     </div>
