@@ -6,6 +6,37 @@ import { PAKAI_DATA_CONTOH } from '../data/config.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
 import './RoutePage.css';
 
+// Musim hujan di Indonesia umumnya Oktober–April
+function musimHujan(tanggal) {
+  if (!tanggal) return false;
+  const bulan = Number(tanggal.split('-')[1]);
+  return bulan >= 10 || bulan <= 4;
+}
+
+function buatRekomendasi({ jenis, hujan, jam, jumlahTinggi, jumlahSedang }) {
+  const malam = jam !== null && (jam >= 18 || jam < 6);
+  const tips = [];
+  if (hujan && jumlahTinggi > 0) {
+    tips.push('Pertimbangkan untuk berangkat pagi hari dan hindari perjalanan malam hari saat musim hujan di wilayah dengan kerawanan tinggi.');
+  }
+  if (malam && jumlahTinggi + jumlahSedang > 0) {
+    tips.push(`Jam keberangkatan Anda termasuk malam hari. Jarak pandang terbatas membuat tanda awal ${jenis} lebih sulit dikenali — pertimbangkan menggeser jadwal ke siang hari.`);
+  }
+  if (jenis === 'longsor' && jumlahTinggi + jumlahSedang > 0) {
+    tips.push('Waspadai retakan tanah, pohon miring, atau material jatuh di tebing sepanjang jalan; jangan berhenti di bawah lereng curam.');
+  }
+  if (jenis === 'banjir' && jumlahTinggi + jumlahSedang > 0) {
+    tips.push('Jangan menerobos genangan yang kedalamannya tidak diketahui; siapkan rute alternatif bila jalan utama tergenang.');
+  }
+  if (hujan) {
+    tips.push('Pantau prakiraan cuaca BMKG sebelum berangkat dan tunda perjalanan bila ada peringatan hujan lebat.');
+  }
+  if (tips.length === 0) {
+    tips.push('Jalur ini relatif aman dari sisi kerawanan. Tetap periksa kondisi cuaca dan lalu lintas sebelum berangkat.');
+  }
+  return tips;
+}
+
 export default function RoutePage() {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -59,6 +90,23 @@ export default function RoutePage() {
 
   const emptyFocus = useMemo(() => new Set(), []);
 
+  const hujan = musimHujan(route?.departureDate);
+  const jumlahTinggi = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'tinggi').length;
+  const jumlahSedang = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'sedang').length;
+  const jamBerangkat = route?.departureTime ? Number(route.departureTime.split(':')[0]) : null;
+  const rekomendasi = buatRekomendasi({
+    jenis, hujan, jam: jamBerangkat, jumlahTinggi, jumlahSedang,
+  });
+  let peringatanMusim = '';
+  if (hujan && jumlahTinggi + jumlahSedang > 0) {
+    const bagian = [
+      jumlahTinggi > 0 && `${jumlahTinggi} kecamatan kerawanan tinggi`,
+      jumlahSedang > 0 && `${jumlahSedang} kecamatan kerawanan sedang`,
+    ].filter(Boolean).join(' dan ');
+    const risiko = jenis === 'longsor' ? 'tanah longsor' : 'banjir';
+    peringatanMusim = `Perjalanan ini melewati ${bagian} pada musim hujan — risiko ${risiko} meningkat.`;
+  }
+
   if (!route) {
     return (
       <main className="route-page route-empty">
@@ -78,6 +126,13 @@ export default function RoutePage() {
         </div>
         <a href={routeGoogleUrl} target="_blank" rel="noreferrer" className="route-google-button">Buka Google Maps ↗</a>
       </header>
+
+      {peringatanMusim && (
+        <div className={`route-season-banner${jumlahTinggi > 0 ? ' route-season-banner-tinggi' : ''}`} role="alert">
+          <strong>Musim hujan</strong>
+          <span>{peringatanMusim}</span>
+        </div>
+      )}
 
       <section className="route-page-grid">
         <div className="route-page-map">
@@ -102,6 +157,17 @@ export default function RoutePage() {
               <span>berangkat pukul {route.departureTime}</span>
             </div>
           )}
+          {route.departureDate && (
+            <p className={`route-season-tag${hujan ? ' route-season-tag-hujan' : ''}`}>
+              {hujan ? 'Musim hujan (Oktober–April)' : 'Musim kemarau (Mei–September)'}
+            </p>
+          )}
+          <div className="route-recommendation">
+            <strong>Rekomendasi perjalanan</strong>
+            <ul>
+              {rekomendasi.map((tip) => <li key={tip}>{tip}</li>)}
+            </ul>
+          </div>
           <div className="route-risk-switch" role="group" aria-label="Pilih jenis bencana">
             <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>Banjir</button>
             <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>
@@ -130,6 +196,11 @@ export default function RoutePage() {
                   <div>
                     <strong>{kecamatan.nama}</strong>
                     <small>Kerawanan {kecamatan.data?.kelas ?? 'belum ada data'}</small>
+                    {kecamatan.data?.faktor?.length > 0 && (
+                      <small className="route-district-factors">
+                        {kecamatan.data.faktor.slice(0, 2).map((faktor) => faktor.nama).join(', ')}
+                      </small>
+                    )}
                   </div>
                 </div>
               ))}
