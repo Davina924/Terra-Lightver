@@ -104,16 +104,24 @@ export default function RiskMap({
     [geo, kodeFokus],
   );
 
+  const adaFokus = fiturFokus.length > 0 && fiturFokus.length < (geo?.features?.length ?? 0);
+  const kunciFokus = adaFokus ? fiturFokus.map((f) => f.properties.kode_kec).sort().join(',') : 'semua';
+
   const style = (feature) => {
     const kode = feature.properties.kode_kec;
     const kelas = kerawanan?.get(kode)?.kelas;
     const terpilih = kode === kodeTerpilih;
+    const diLuarFokus = adaFokus && !kodeFokus.has(kode);
+
+    if (diLuarFokus) {
+      return { fillColor: '#cbd5e1', fillOpacity: 0.35, color: '#ffffff', weight: 0.4 };
+    }
 
     return {
       fillColor: WARNA_KELAS[kelas] ?? WARNA_KELAS.kosong,
-      fillOpacity: terpilih ? 0.85 : 0.6,
-      color: terpilih ? '#0f172a' : '#ffffff',
-      weight: terpilih ? 3 : 0.6,
+      fillOpacity: terpilih ? 0.85 : 0.75,
+      color: terpilih ? '#0f172a' : adaFokus ? '#334155' : '#ffffff',
+      weight: terpilih ? 3 : adaFokus ? 1 : 0.6,
     };
   };
 
@@ -126,7 +134,7 @@ export default function RiskMap({
 
   // key memaksa layer digambar ulang saat data / pilihan / sumber berubah
   const geoKey = [
-    jenis, geo?.features?.length ?? 0, kerawanan?.size ?? 0, kodeTerpilih ?? '', kerawanan ? 'ok' : 'x',
+    jenis, geo?.features?.length ?? 0, kerawanan?.size ?? 0, kodeTerpilih ?? '', kerawanan ? 'ok' : 'x', kunciFokus,
   ].join('-');
 
   const segmenRisiko = useMemo(() => {
