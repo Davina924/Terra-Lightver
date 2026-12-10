@@ -7,7 +7,6 @@ import {
 import 'leaflet/dist/leaflet.css';
 import './RiskMap.css';
 import { WARNA_KELAS, LABEL_KELAS } from '../data/config.js';
-import InariskLayer from './InariskLayer.jsx';
 import { cariKoordinat, ambilRute } from '../data/routing.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
 
@@ -82,9 +81,7 @@ function TombolPusatkanPeta({ fiturFokus }) {
 }
 
 /**
- * Peta kerawanan per kecamatan, dengan pilihan sumber peta:
- *   'terra'   → warna kecamatan dari hasil model TERRA
- *   'inarisk' → peta bahaya resmi inaRISK BNPB (garis kecamatan tetap tampil)
+ * Peta kerawanan per kecamatan berdasarkan hasil model TERRA.
  *
  * - jenis       : 'banjir' / 'longsor'
  * - geo         : FeatureCollection batas kecamatan (properti: kode_kec, nama)
@@ -96,13 +93,11 @@ export default function RiskMap({
   jenis, geo, kerawanan, kodeFokus, kodeTerpilih, dataContoh, children,
   showRoutePlanner = false, routeOnly = false, initialRoute = null,
 }) {
-  const [sumber, setSumber] = useState('terra');
   const [asal, setAsal] = useState('');
   const [tujuan, setTujuan] = useState('');
   const [rute, setRute] = useState(initialRoute);
   const [ruteError, setRuteError] = useState('');
   const [ruteLoading, setRuteLoading] = useState(false);
-  const pakaiInarisk = sumber === 'inarisk';
 
   const fiturFokus = useMemo(
     () => (geo?.features ?? []).filter((f) => kodeFokus.has(f.properties.kode_kec)),
@@ -114,16 +109,6 @@ export default function RiskMap({
     const kelas = kerawanan?.get(kode)?.kelas;
     const terpilih = kode === kodeTerpilih;
 
-    // Mode inaRISK: kecamatan tidak diwarnai, cuma garis batas supaya lokasi tetap kelihatan
-    if (pakaiInarisk) {
-      return {
-        fillOpacity: 0,
-        color: terpilih ? '#0f172a' : '#475569',
-        weight: terpilih ? 3 : 0.4,
-        opacity: terpilih ? 1 : 0.5,
-      };
-    }
-
     return {
       fillColor: WARNA_KELAS[kelas] ?? WARNA_KELAS.kosong,
       fillOpacity: terpilih ? 0.85 : 0.6,
@@ -134,10 +119,6 @@ export default function RiskMap({
 
   const onEachFeature = (feature, layer) => {
     const nama = `<strong>${namaRapi(feature.properties.nama)}</strong>`;
-    if (pakaiInarisk) {
-      layer.bindTooltip(nama, { sticky: true });
-      return;
-    }
     const data = kerawanan?.get(feature.properties.kode_kec);
     const kelas = data ? `Kerawanan ${LABEL_KELAS[data.kelas] ?? data.kelas}` : 'Belum ada data';
     layer.bindTooltip(`${nama}<br/>${kelas}`, { sticky: true });
@@ -145,7 +126,7 @@ export default function RiskMap({
 
   // key memaksa layer digambar ulang saat data / pilihan / sumber berubah
   const geoKey = [
-    jenis, sumber, geo?.features?.length ?? 0, kerawanan?.size ?? 0, kodeTerpilih ?? '', kerawanan ? 'ok' : 'x',
+    jenis, geo?.features?.length ?? 0, kerawanan?.size ?? 0, kodeTerpilih ?? '', kerawanan ? 'ok' : 'x',
   ].join('-');
 
   const segmenRisiko = useMemo(() => {
@@ -196,10 +177,7 @@ export default function RiskMap({
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        {/* Lapisan 2: peta bahaya inaRISK (hanya saat dipilih) */}
-        {pakaiInarisk && <InariskLayer jenis={jenis} />}
-
-        {/* Lapisan 3 (paling atas): kecamatan */}
+        {/* Lapisan 2 (paling atas): kecamatan */}
         {geo?.features?.length > 0 && (
           <GeoJSON key={geoKey} data={geo} style={style} onEachFeature={onEachFeature} />
         )}
@@ -290,52 +268,20 @@ export default function RiskMap({
         )}
       </div>}
 
-      {/* Tombol pilihan sumber peta */}
-      <div className="map-source-toggle" role="group" aria-label="Pilih sumber peta">
-        <button
-          type="button"
-          className={!pakaiInarisk ? 'active' : ''}
-          aria-pressed={!pakaiInarisk}
-          onClick={() => setSumber('terra')}
-        >
-          Hasil TERRA
-        </button>
-        <button
-          type="button"
-          className={pakaiInarisk ? 'active' : ''}
-          aria-pressed={pakaiInarisk}
-          onClick={() => setSumber('inarisk')}
-        >
-          Peta resmi inaRISK
-        </button>
-      </div>
-
       {/* Legenda */}
       <div className="risk-map-legend">
-        {pakaiInarisk ? (
-          <>
-            <p className="legend-title">Peta bahaya inaRISK</p>
-            <p className="legend-source">
-              Sumber: <a href="https://inarisk.bnpb.go.id" target="_blank" rel="noreferrer">inaRISK BNPB</a>
-              <br />Warna mengikuti klasifikasi BNPB.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="legend-title">Tingkat kerawanan</p>
-            {['tinggi', 'sedang', 'rendah'].map((kelas) => (
-              <div key={kelas} className="legend-row">
-                <span className="legend-swatch" style={{ background: WARNA_KELAS[kelas] }} />
-                {LABEL_KELAS[kelas]}
-              </div>
-            ))}
-            <div className="legend-row">
-              <span className="legend-swatch" style={{ background: WARNA_KELAS.kosong }} />
-              Belum ada data
-            </div>
-            {dataContoh && <p className="legend-note">Data contoh, bukan hasil model</p>}
-          </>
-        )}
+        <p className="legend-title">Tingkat kerawanan</p>
+        {['tinggi', 'sedang', 'rendah'].map((kelas) => (
+          <div key={kelas} className="legend-row">
+            <span className="legend-swatch" style={{ background: WARNA_KELAS[kelas] }} />
+            {LABEL_KELAS[kelas]}
+          </div>
+        ))}
+        <div className="legend-row">
+          <span className="legend-swatch" style={{ background: WARNA_KELAS.kosong }} />
+          Belum ada data
+        </div>
+        {dataContoh && <p className="legend-note">Data contoh, bukan hasil model</p>}
       </div>
     </div>
   );

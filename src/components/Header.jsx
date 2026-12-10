@@ -1,36 +1,68 @@
+import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import './Header.css';
 import flagIndonesia from '../assets/Flag_of_Indonesia.png'; 
 import logoBpbd from '../assets/logo_bpbd.png';
+import logoTerra from '../assets/logo_terra.png';
+
+const MENU = [
+  { to: '/', label: 'Beranda', end: true },
+  { to: '/tentang', label: 'Tentang' },
+  { to: '/metodologi', label: 'Metodologi' },
+  { to: '/disclaimer', label: 'Disclaimer' },
+];
 
 export default function Header() {
+  const [menuTerbuka, setMenuTerbuka] = useState(false);
+
   return (
     <header className="header-container">
-      <div className="header-left">
-        <div className="header-logo-box">
-          <span className="shield-icon">🛡️</span>
-        </div>
-        <div className="header-title-wrapper">
-          <h1 className="header-title">TERRA</h1>
-          <p className="header-subtitle">Disaster Susceptibility Information System</p>
-        </div>
-      </div>
+      <div className="header-main">
+        <Link to="/" className="header-left" onClick={() => setMenuTerbuka(false)}>
+          <img src={logoTerra} alt="Logo TERRA" className="header-logo" />
+          <div className="header-title-wrapper">
+            <h1 className="header-title">TERRA</h1>
+            <p className="header-subtitle">Disaster Susceptibility Information System</p>
+          </div>
+        </Link>
 
-      <div className="header-right">
-        <div className="header-instansi">
-          <img 
-            src={flagIndonesia} 
-            alt="Bendera Indonesia" 
-            style={{ width: '24px', height: '16px', borderRadius: '2px', objectFit: 'cover', border: '1px solid #e5e7eb' }} 
-          />
-          {/* Bukan situs resmi BNPB, jadi jangan pakai nama instansi */}
-          <span className="instansi-text">Tugas Akhir · Sistem Informasi ITS</span>
-        </div>
-        <div className="header-partner">
-          <img src={logoBpbd} alt="Logo BPBD Jawa Timur" />
-          <span>
-            <small>Dalam pendampingan</small>
-            <strong>BPBD Jawa Timur</strong>
-          </span>
+        <button
+          type="button"
+          className="header-menu-toggle"
+          aria-expanded={menuTerbuka}
+          aria-controls="menu-utama"
+          onClick={() => setMenuTerbuka((buka) => !buka)}
+        >
+          {menuTerbuka ? '✕' : '☰'}
+          <span className="sr-only">Menu</span>
+        </button>
+
+        <nav id="menu-utama" className={`header-nav ${menuTerbuka ? 'is-open' : ''}`} aria-label="Menu utama">
+          {MENU.map(({ to, label, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `header-nav-link ${isActive ? 'is-active' : ''}`}
+              onClick={() => setMenuTerbuka(false)}
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="header-right">
+          <div className="header-instansi">
+            <img src={flagIndonesia} alt="Bendera Indonesia" className="header-flag" />
+            <span className="instansi-text">Tugas Akhir · Sistem Informasi ITS</span>
+          </div>
+          <div className="header-partner">
+            <img src={logoBpbd} alt="Logo BPBD Jawa Timur" />
+            <span>
+              <small>Dalam pendampingan</small>
+              <strong>BPBD Jawa Timur</strong>
+            </span>
+          </div>
         </div>
       </div>
     </header>
