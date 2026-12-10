@@ -12,7 +12,7 @@
 //   2. Ubah nilai di bawah jadi false → label "Data contoh" hilang
 // Bisa diatur per jenis bencana, misalnya banjir sudah asli, longsor belum.
 export const PAKAI_DATA_CONTOH = {
-  banjir: true,
+  banjir: false,
   longsor: true,
 };
 

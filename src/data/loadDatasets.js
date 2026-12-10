@@ -2,7 +2,7 @@ import Papa from 'papaparse';
 import provincesCsvUrl from './provinsi.csv?url';
 import districtsCsvUrl from './kabupaten.csv?url';
 import subdistrictsCsvUrl from './kecamatan_Indo_2026-07-03.csv?url';
-import floodWorkbookUrl from './cleaned_data_banjir_v2.xlsx?url';
+import floodWorkbookUrl from './01_data_banjir_final.xlsx?url';
 
 let locationsPromise;
 let floodEventsPromise;
@@ -114,6 +114,8 @@ async function readFloodEvents() {
       province,
       district,
       subdistrict,
+      kode: column['ID Kecamatan'] === undefined ? '' : kodeTanpaTitik(row[column['ID Kecamatan']]),
+      idKejadian: column['No. Kejadian'] === undefined ? '' : String(row[column['No. Kejadian']] ?? '').trim(),
       location: String(row[column.Lokasi] ?? '').trim(),
     }];
   });

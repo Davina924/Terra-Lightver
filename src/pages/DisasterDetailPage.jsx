@@ -197,11 +197,16 @@ export default function DisasterDetailPage() {
 
   // ── 5. Histori banjir (tahun tanpa kejadian tetap ditampilkan = 0) ──
   const matchingFloodEvents = floodEvents.filter((event) => (
-    (isIndonesia || normalizeRegionName(event.province) === normalizeRegionName(provName))
-    && (!kabName || normalizeRegionName(event.district) === normalizeRegionName(kabName))
-    && (!kecName || normalizeRegionName(event.subdistrict) === normalizeRegionName(kecName))
+    event.kode
+      ? isIndonesia || kodeFokus.has(event.kode)
+      : (isIndonesia || normalizeRegionName(event.province) === normalizeRegionName(provName))
+        && (!kabName || normalizeRegionName(event.district) === normalizeRegionName(kabName))
+        && (!kecName || normalizeRegionName(event.subdistrict) === normalizeRegionName(kecName))
   ));
-  const floodYears = matchingFloodEvents.map((event) => event.year).filter(Boolean);
+  const kejadianUnik = [...new Map(
+    matchingFloodEvents.map((event, i) => [event.idKejadian || `baris-${i}`, event]),
+  ).values()];
+  const floodYears = kejadianUnik.map((event) => event.year).filter(Boolean);
   const latestFloodYear = floodYears.length ? Math.max(...floodYears) : null;
   const yearlyFloodCounts = latestFloodYear
     ? Array.from({ length: 5 }, (_, i) => latestFloodYear - 4 + i).map((year) => ({
@@ -213,7 +218,7 @@ export default function DisasterDetailPage() {
   const latestYearFloodCount = latestFloodYear ? floodYears.filter((y) => y === latestFloodYear).length : 0;
   const floodCountLabel = floodDataError
     ? 'Gagal memuat data'
-    : isFloodDataLoaded ? `${matchingFloodEvents.length} kejadian` : 'Memuat data...';
+    : isFloodDataLoaded ? `${kejadianUnik.length} kejadian` : 'Memuat data...';
 
   const mitigasi = MITIGASI[disasterType][kelasUtama ?? 'sedang'];
 
@@ -259,7 +264,7 @@ export default function DisasterDetailPage() {
                   <p className="stat-value">{floodCountLabel}</p>
                 ) : (
                   <div className="stat-reading">
-                    <span className="stat-value stat-number">{matchingFloodEvents.length}</span>
+                    <span className="stat-value stat-number">{kejadianUnik.length}</span>
                     <span className="stat-unit">Kejadian</span>
                   </div>
                 )}
@@ -403,7 +408,10 @@ export default function DisasterDetailPage() {
           </div>
 
           <div className="factors-section">
-            <h3 className="section-title">Faktor Penyebab Utama</h3>
+            <h3 className="section-title">{dataContoh ? 'Faktor Penyebab Utama' : 'Faktor Paling Berpengaruh'}</h3>
+            {kecObj && !dataContoh && faktorList.length > 0 && (
+              <p className="factors-note">Persentase pengaruh setiap kelompok faktor terhadap hasil klasifikasi (analisis SHAP).</p>
+            )}
             {!kecObj && faktorList.length > 0 && (
               <p className="factors-note">Persentase kecamatan yang faktor utamanya sama.</p>
             )}
