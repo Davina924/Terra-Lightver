@@ -5,12 +5,26 @@ import {
   CircleMarker,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import './RiskMap.css';
 import { WARNA_KELAS, LABEL_KELAS } from '../data/config.js';
 import { cariKoordinat, ambilRute } from '../data/routing.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
 
 const INDONESIA = [[-11.2, 94.8], [6.3, 141.2]];
+
+// Ikon bawaan Leaflet gagal dimuat setelah di-build Vite, jadi gambarnya diimpor langsung.
+const IKON_LOKASI = L.icon({
+  iconUrl: markerIcon,
+  iconRetinaUrl: markerIcon2x,
+  shadowUrl: markerShadow,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
 
 function fokuskanPeta(map, fiturFokus) {
   if (fiturFokus.length > 0) {
@@ -196,10 +210,10 @@ export default function RiskMap({
               positions={rute.geometry.coordinates.map(([lng, lat]) => [lat, lng])}
               pathOptions={{ color: '#0f766e', weight: 6, opacity: 0.9 }}
             />
-            <Marker position={[rute.origin.lat, rute.origin.lon]}>
+            <Marker position={[rute.origin.lat, rute.origin.lon]} icon={IKON_LOKASI}>
               <Popup>Asal: {rute.origin.label}</Popup>
             </Marker>
-            <Marker position={[rute.destination.lat, rute.destination.lon]}>
+            <Marker position={[rute.destination.lat, rute.destination.lon]} icon={IKON_LOKASI}>
               <Popup>Tujuan: {rute.destination.label}</Popup>
             </Marker>
             {segmenRisiko.map((segmen, index) => (
