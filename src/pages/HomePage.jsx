@@ -1,91 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './HomePage.css';
 import SearchModal from '../components/SearchModal.jsx'; 
+import LocationAutocomplete from '../components/LocationAutocomplete.jsx';
 import { loadLocations } from '../data/loadDatasets.js';
 import indonesiaMapUrl from '../assets/indonesia-map.svg';
-import { cariLokasi, cariKoordinat, ambilRute } from '../data/routing.js';
-
-function LocationAutocomplete({ label, value, onChange, onSelect, placeholder }) {
-  const [suggestions, setSuggestions] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
-  // Label yang baru dipilih tidak perlu dicari ulang (kalau dicari, dropdown muncul lagi)
-  const labelTerpilih = useRef(null);
-
-  useEffect(() => {
-    const query = value.trim();
-    if (query.length < 3 || value === labelTerpilih.current) return undefined;
-
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        setSuggestions(await cariLokasi(query));
-      } catch {
-        setSuggestions([]);
-      } finally {
-        setLoading(false);
-      }
-    }, 650);
-
-    return () => clearTimeout(timer);
-  }, [value]);
-
-  const visibleSuggestions = open && value.trim().length >= 3 ? suggestions : [];
-
-  const pilih = (suggestion) => {
-    labelTerpilih.current = suggestion.label;
-    onChange(suggestion.label);
-    onSelect(suggestion);
-    setSuggestions([]);
-    setOpen(false);
-  };
-
-  return (
-    <label className="journey-location-field">
-      <span>{label}</span>
-      <input
-        value={value}
-        onChange={(event) => {
-          labelTerpilih.current = null;
-          onChange(event.target.value);
-          onSelect(null);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={(event) => {
-          // Tetap terbuka kalau fokus pindah ke item suggestion (navigasi Tab)
-          if (!event.currentTarget.parentElement.contains(event.relatedTarget)) setOpen(false);
-        }}
-        placeholder={placeholder}
-        autoComplete="off"
-      />
-      {open && (loading || visibleSuggestions.length > 0) && (
-        <div className="location-suggestions" role="listbox">
-          {loading && <p className="location-suggestions-state">Mencari lokasi...</p>}
-          {!loading && visibleSuggestions.map((suggestion) => (
-            <button
-              type="button"
-              key={`${suggestion.lat}-${suggestion.lon}-${suggestion.label}`}
-              // onMouseDown + preventDefault: terpicu sebelum input blur, jadi cukup 1x klik
-              onMouseDown={(event) => {
-                event.preventDefault();
-                pilih(suggestion);
-              }}
-              onClick={(event) => {
-                // Fallback untuk keyboard (Enter/Spasi) yang tidak memicu mousedown
-                if (event.detail === 0) pilih(suggestion);
-              }}
-            >
-              <strong>{suggestion.label.split(',')[0]}</strong>
-              <small>{suggestion.label}</small>
-            </button>
-          ))}
-        </div>
-      )}
-    </label>
-  );
-}
+import { cariKoordinat, ambilRute } from '../data/routing.js';
 
 export default function HomePage() {
   const navigate = useNavigate();

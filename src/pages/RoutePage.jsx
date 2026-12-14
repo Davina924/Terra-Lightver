@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import RiskMap from '../components/RiskMap.jsx';
+import EditPerjalanan from '../components/EditPerjalanan.jsx';
 import { loadKerawanan, loadGeoProvinsi } from '../data/loadDatasets.js';
 import { PAKAI_DATA_CONTOH } from '../data/config.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
@@ -41,6 +42,7 @@ export default function RoutePage() {
   const [geo, setGeo] = useState(null);
   const [kerawanan, setKerawanan] = useState({});
   const [dataError, setDataError] = useState('');
+  const [sedangUbah, setSedangUbah] = useState(false);
 
   useEffect(() => {
     if (!route) return undefined;
@@ -51,7 +53,7 @@ export default function RoutePage() {
     ]).then(([boundaries, flood]) => {
       if (!aktif) return;
       setGeo(boundaries);
-      setKerawanan({ banjir: flood });
+      setKerawanan((sebelumnya) => ({ ...sebelumnya, banjir: flood }));
     }).catch((error) => {
       if (aktif) setDataError(error.message || 'Data kecamatan gagal dimuat.');
     });
@@ -114,13 +116,34 @@ export default function RoutePage() {
   return (
     <main className="route-page">
       <header className="route-page-header">
-        <button type="button" className="route-back" onClick={() => navigate('/')}>← Ubah perjalanan</button>
+        <button type="button" className="route-back" onClick={() => navigate('/')}>← Beranda</button>
         <div>
           <p className="route-kicker">Analisis perjalanan</p>
           <h1>{route.origin.label.split(',')[0]} <span>→</span> {route.destination.label.split(',')[0]}</h1>
         </div>
-        <a href={routeGoogleUrl} target="_blank" rel="noreferrer" className="route-google-button">Buka Google Maps ↗</a>
+        <div className="route-header-actions">
+          <button
+            type="button"
+            className="route-edit-button"
+            aria-expanded={sedangUbah}
+            onClick={() => setSedangUbah((buka) => !buka)}
+          >
+            Ubah perjalanan
+          </button>
+          <a href={routeGoogleUrl} target="_blank" rel="noreferrer" className="route-google-button">Buka Google Maps ↗</a>
+        </div>
       </header>
+
+      {sedangUbah && (
+        <EditPerjalanan
+          route={route}
+          onBatal={() => setSedangUbah(false)}
+          onSimpan={(ruteBaru) => {
+            setSedangUbah(false);
+            navigate('/route', { replace: true, state: { route: ruteBaru } });
+          }}
+        />
+      )}
 
       {peringatanMusim && (
         <div className={`route-season-banner${jumlahTinggi > 0 ? ' route-season-banner-tinggi' : ''}`} role="alert">
@@ -132,6 +155,8 @@ export default function RoutePage() {
       <section className="route-page-grid">
         <div className="route-page-map">
           <RiskMap
+            // RiskMap hanya membaca rute awal sekali, jadi digambar ulang saat rute berubah
+            key={`${route.origin.lat},${route.origin.lon},${route.destination.lat},${route.destination.lon}`}
             jenis={jenis}
             geo={geoRute}
             kerawanan={riskMap}

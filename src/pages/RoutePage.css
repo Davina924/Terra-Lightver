@@ -15,6 +15,7 @@
 }
 
 .route-back,
+.route-edit-button,
 .route-google-button {
   border: 0;
   border-radius: 999px;
@@ -28,6 +29,19 @@
 
 .route-back { background: #e2e8f0; color: #334155; }
 .route-google-button { background: #0f766e; color: #fff; }
+.route-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.route-edit-button { border: 1px solid #0f766e; background: #fff; color: #0f766e; }
+.route-edit { max-width: 1400px; margin: 0 auto 18px; padding: 16px; box-sizing: border-box; border: 1px solid #dbe5e2; border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(15, 23, 42, .06); }
+.route-edit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 200px; gap: 10px; }
+.route-edit-date { display: grid; gap: 5px; }
+.route-edit-date > span { color: #475569; font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+.route-edit-date input { box-sizing: border-box; width: 100%; padding: 12px 13px; border: 1px solid rgba(148, 163, 184, .4); border-radius: 12px; background: #fff; color: #0f172a; font: inherit; }
+.route-edit-error { margin: 10px 0 0; color: #b91c1c; font-size: .78rem; }
+.route-edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.route-edit-actions button { border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.route-edit-actions button:disabled { opacity: .6; cursor: default; }
+.route-edit-cancel { background: #e2e8f0; color: #334155; }
+.route-edit-save { background: #0f766e; color: #fff; }
 .route-kicker { margin: 0 0 5px; color: #0f766e; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .route-page h1 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 2rem); }
 .route-page h1 span { color: #0f766e; }
@@ -68,7 +82,8 @@
 @media (max-width: 850px) {
   .route-page { padding: 18px 14px 30px; }
   .route-page-header { grid-template-columns: 1fr; gap: 12px; }
-  .route-page-header .route-google-button { justify-self: start; }
+  .route-header-actions { justify-self: start; }
+  .route-edit-fields { grid-template-columns: 1fr; }
   .route-page-grid { grid-template-columns: 1fr; }
   .route-page-map .risk-map { height: 520px; }
 }
