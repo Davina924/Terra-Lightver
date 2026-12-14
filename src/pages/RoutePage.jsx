@@ -13,14 +13,10 @@ function musimHujan(tanggal) {
   return bulan >= 10 || bulan <= 4;
 }
 
-function buatRekomendasi({ jenis, hujan, jam, jumlahTinggi, jumlahSedang }) {
-  const malam = jam !== null && (jam >= 18 || jam < 6);
+function buatRekomendasi({ jenis, hujan, jumlahTinggi, jumlahSedang }) {
   const tips = [];
   if (hujan && jumlahTinggi > 0) {
     tips.push('Pertimbangkan untuk berangkat pagi hari dan hindari perjalanan malam hari saat musim hujan di wilayah dengan kerawanan tinggi.');
-  }
-  if (malam && jumlahTinggi + jumlahSedang > 0) {
-    tips.push(`Jam keberangkatan Anda termasuk malam hari. Jarak pandang terbatas membuat tanda awal ${jenis} lebih sulit dikenali — pertimbangkan menggeser jadwal ke siang hari.`);
   }
   if (jenis === 'longsor' && jumlahTinggi + jumlahSedang > 0) {
     tips.push('Waspadai retakan tanah, pohon miring, atau material jatuh di tebing sepanjang jalan; jangan berhenti di bawah lereng curam.');
@@ -93,9 +89,8 @@ export default function RoutePage() {
   const hujan = musimHujan(route?.departureDate);
   const jumlahTinggi = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'tinggi').length;
   const jumlahSedang = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'sedang').length;
-  const jamBerangkat = route?.departureTime ? Number(route.departureTime.split(':')[0]) : null;
   const rekomendasi = buatRekomendasi({
-    jenis, hujan, jam: jamBerangkat, jumlahTinggi, jumlahSedang,
+    jenis, hujan, jumlahTinggi, jumlahSedang,
   });
   let peringatanMusim = '';
   if (hujan && jumlahTinggi + jumlahSedang > 0) {
@@ -151,10 +146,10 @@ export default function RoutePage() {
           <p className="route-kicker">Ringkasan jalur</p>
           <div className="route-metric"><strong>{(route.distance / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} km</strong><span>jarak berkendara</span></div>
           <div className="route-metric"><strong>± {Math.round(route.duration / 60)} menit</strong><span>perkiraan waktu</span></div>
-          {route.departureDate && route.departureTime && (
+          {route.departureDate && (
             <div className="route-metric">
-              <strong>{new Date(`${route.departureDate}T${route.departureTime}`).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</strong>
-              <span>berangkat pukul {route.departureTime}</span>
+              <strong>{new Date(`${route.departureDate}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</strong>
+              <span>tanggal berangkat</span>
             </div>
           )}
           {route.departureDate && (

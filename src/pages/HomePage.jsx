@@ -100,7 +100,6 @@ export default function HomePage() {
   const [selectedOrigin, setSelectedOrigin] = useState(null);
   const [selectedDestination, setSelectedDestination] = useState(null);
   const [departureDate, setDepartureDate] = useState('');
-  const [departureTime, setDepartureTime] = useState('');
   const [routeError, setRouteError] = useState('');
   const [routeLoading, setRouteLoading] = useState(false);
 
@@ -162,8 +161,8 @@ export default function HomePage() {
       setRouteError('Isi lokasi asal dan tujuan terlebih dahulu.');
       return;
     }
-    if (!departureDate || !departureTime) {
-      setRouteError('Isi tanggal dan jam keberangkatan terlebih dahulu.');
+    if (!departureDate) {
+      setRouteError('Isi tanggal keberangkatan terlebih dahulu.');
       return;
     }
     setRouteLoading(true);
@@ -181,7 +180,6 @@ export default function HomePage() {
             origin,
             destination,
             departureDate,
-            departureTime,
           },
         },
       });
@@ -195,8 +193,7 @@ export default function HomePage() {
   const isRouteReady = Boolean(
     routeOrigin.trim()
     && routeDestination.trim()
-    && departureDate
-    && departureTime,
+    && departureDate,
   );
 
   return (
@@ -341,15 +338,6 @@ export default function HomePage() {
                     value={departureDate}
                     min={new Date().toISOString().slice(0, 10)}
                     onChange={(event) => setDepartureDate(event.target.value)}
-                    required
-                  />
-                </label>
-                <label className="journey-schedule-field">
-                  <span>Jam keberangkatan</span>
-                  <input
-                    type="time"
-                    value={departureTime}
-                    onChange={(event) => setDepartureTime(event.target.value)}
                     required
                   />
                 </label>
