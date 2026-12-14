@@ -13,7 +13,7 @@
 // Bisa diatur per jenis bencana, misalnya banjir sudah asli, longsor belum.
 export const PAKAI_DATA_CONTOH = {
   banjir: false,
-  longsor: true,
+  longsor: false,
 };
 
 // Warna kelas kerawanan (hijau-kuning-merah, mudah dipahami awam)

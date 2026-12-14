@@ -216,6 +216,9 @@ export default function RoutePage() {
                   <div>
                     <strong>{kecamatan.nama}</strong>
                     <small>Kerawanan {kecamatan.data?.kelas ?? 'belum ada data'}</small>
+                    {jenis === 'longsor' && kecamatan.data?.faktor?.length === 0 && (
+                      <small className="route-district-factors">Tidak ada faktor yang menonjol</small>
+                    )}
                     {kecamatan.data?.faktor?.length > 0 && (
                       <small className="route-district-factors">
                         {kecamatan.data.faktor.slice(0, 2).map((faktor) => faktor.nama).join(', ')}

@@ -23,7 +23,7 @@ export default function TentangPage() {
           </div>
           <div className="info-card">
             <h3>TERRA-LANDSLIDE</h3>
-            <p>Klasifikasi kerawanan tanah longsor. Modul ini masih dalam tahap pengembangan.</p>
+            <p>Klasifikasi kerawanan tanah longsor untuk 7.282 kecamatan di Indonesia.</p>
           </div>
         </div>
       </section>
@@ -33,7 +33,7 @@ export default function TentangPage() {
         <ul>
           <li>Mencari provinsi, kabupaten/kota, atau kecamatan dan melihat kelas kerawanannya pada peta.</li>
           <li>Melihat kelompok faktor yang paling memengaruhi kerawanan di setiap kecamatan.</li>
-          <li>Melihat riwayat kejadian banjir yang tercatat pada tahun 2019 sampai 2025.</li>
+          <li>Melihat riwayat kejadian banjir dan tanah longsor yang tercatat pada tahun 2019 sampai 2025.</li>
           <li>Membaca rekomendasi langkah persiapan sesuai kelas kerawanan.</li>
           <li>Memeriksa kerawanan wilayah yang dilalui pada rute perjalanan.</li>
         </ul>

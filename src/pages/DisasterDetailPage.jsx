@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import './DisasterDetailPage.css';
 import RiskMap from '../components/RiskMap.jsx';
 import {
-  loadFloodEvents, loadLocations, loadKerawanan, loadGeoProvinsi,
+  loadFloodEvents, loadLandslideEvents, loadLocations, loadKerawanan, loadGeoProvinsi,
   normalizeRegionName, kodeTanpaTitik,
 } from '../data/loadDatasets.js';
 import { PAKAI_DATA_CONTOH, WARNA_KELAS, LABEL_KELAS } from '../data/config.js';
@@ -71,6 +71,8 @@ export default function DisasterDetailPage() {
   const [floodEvents, setFloodEvents] = useState([]);
   const [isFloodDataLoaded, setIsFloodDataLoaded] = useState(false);
   const [floodDataError, setFloodDataError] = useState('');
+  const [landslideEvents, setLandslideEvents] = useState(null);
+  const [landslideDataError, setLandslideDataError] = useState('');
   const [kerawanan, setKerawanan] = useState({});   // { banjir: Map, longsor: Map }
   const [geo, setGeo] = useState(null);
 
@@ -115,6 +117,9 @@ export default function DisasterDetailPage() {
       .then((events) => aktif && setFloodEvents(events))
       .catch(() => aktif && setFloodDataError('Data banjir gagal dibaca.'))
       .finally(() => aktif && setIsFloodDataLoaded(true));
+    loadLandslideEvents()
+      .then((events) => aktif && setLandslideEvents(events))
+      .catch(() => aktif && setLandslideDataError('Data longsor gagal dibaca.'));
     return () => { aktif = false; };
   }, []);
 
@@ -195,8 +200,8 @@ export default function DisasterDetailPage() {
     subWilayah = ['Jumlah Kecamatan', kabObj ? `${kabObj.kecamatan.length} Kecamatan` : '-'];
   }
 
-  // ── 5. Histori banjir (tahun tanpa kejadian tetap ditampilkan = 0) ──
-  const matchingFloodEvents = floodEvents.filter((event) => (
+  // ── 5. Histori kejadian, cara hitung banjir dan longsor sama (tahun tanpa kejadian tetap ditampilkan = 0) ──
+  const matchingEvents = (isLongsor ? landslideEvents ?? [] : floodEvents).filter((event) => (
     event.kode
       ? isIndonesia || kodeFokus.has(event.kode)
       : (isIndonesia || normalizeRegionName(event.province) === normalizeRegionName(provName))
@@ -204,21 +209,21 @@ export default function DisasterDetailPage() {
         && (!kecName || normalizeRegionName(event.subdistrict) === normalizeRegionName(kecName))
   ));
   const kejadianUnik = [...new Map(
-    matchingFloodEvents.map((event, i) => [event.idKejadian || `baris-${i}`, event]),
+    matchingEvents.map((event, i) => [event.idKejadian || `baris-${i}`, event]),
   ).values()];
-  const floodYears = kejadianUnik.map((event) => event.year).filter(Boolean);
-  const latestFloodYear = floodYears.length ? Math.max(...floodYears) : null;
-  const yearlyFloodCounts = latestFloodYear
-    ? Array.from({ length: 5 }, (_, i) => latestFloodYear - 4 + i).map((year) => ({
+  const eventYears = kejadianUnik.map((event) => event.year).filter(Boolean);
+  const latestYear = eventYears.length ? Math.max(...eventYears) : null;
+  const yearlyCounts = latestYear
+    ? Array.from({ length: 5 }, (_, i) => latestYear - 4 + i).map((year) => ({
         year,
-        count: floodYears.filter((y) => y === year).length,
+        count: eventYears.filter((y) => y === year).length,
       }))
     : [];
-  const chartMaxCount = Math.max(...yearlyFloodCounts.map(({ count }) => count), 1);
-  const latestYearFloodCount = latestFloodYear ? floodYears.filter((y) => y === latestFloodYear).length : 0;
-  const floodCountLabel = floodDataError
-    ? 'Gagal memuat data'
-    : isFloodDataLoaded ? `${kejadianUnik.length} kejadian` : 'Memuat data...';
+  const chartMaxCount = Math.max(...yearlyCounts.map(({ count }) => count), 1);
+  const latestYearCount = latestYear ? eventYears.filter((y) => y === latestYear).length : 0;
+  const historyError = isLongsor ? landslideDataError : floodDataError;
+  const historyReady = isLongsor ? landslideEvents !== null : isFloodDataLoaded;
+  const historyStatus = historyError ? 'Gagal memuat data' : 'Memuat data...';
 
   const mitigasi = MITIGASI[disasterType][kelasUtama ?? 'sedang'];
 
@@ -258,26 +263,22 @@ export default function DisasterDetailPage() {
             <div className="history-stats">
               <div>
                 <p className="stat-label">TOTAL KEJADIAN</p>
-                {isLongsor ? (
-                  <p className="stat-value">Belum tersedia</p>
-                ) : floodDataError || !isFloodDataLoaded ? (
-                  <p className="stat-value">{floodCountLabel}</p>
+                {historyError || !historyReady ? (
+                  <p className="stat-value">{historyStatus}</p>
                 ) : (
                   <div className="stat-reading">
-                    <span className="stat-value stat-number">{kejadianUnik.length}</span>
+                    <span className="stat-value stat-number" style={{ color: themeColor }}>{kejadianUnik.length.toLocaleString('id-ID')}</span>
                     <span className="stat-unit">Kejadian</span>
                   </div>
                 )}
               </div>
               <div>
-                <p className="stat-label">TAHUN TERBARU ({latestFloodYear || '-'})</p>
-                {isLongsor ? (
-                  <p className="stat-value">Belum tersedia</p>
-                ) : floodDataError || !isFloodDataLoaded ? (
-                  <p className="stat-value">{floodCountLabel}</p>
-                ) : latestFloodYear ? (
+                <p className="stat-label">TAHUN TERBARU ({latestYear || '-'})</p>
+                {historyError || !historyReady ? (
+                  <p className="stat-value">{historyStatus}</p>
+                ) : latestYear ? (
                   <div className="stat-reading">
-                    <span className="stat-value stat-number">{latestYearFloodCount}</span>
+                    <span className="stat-value stat-number" style={{ color: themeColor }}>{latestYearCount}</span>
                     <span className="stat-unit">Kali</span>
                   </div>
                 ) : (
@@ -285,30 +286,28 @@ export default function DisasterDetailPage() {
                 )}
               </div>
             </div>
-            {isLongsor ? (
-              <div className="annual-chart-state">Data historis tanah longsor belum tersedia.</div>
-            ) : floodDataError ? (
-              <div className="annual-chart-state" role="alert">{floodDataError}</div>
-            ) : !isFloodDataLoaded ? (
+            {historyError ? (
+              <div className="annual-chart-state" role="alert">{historyError}</div>
+            ) : !historyReady ? (
               <div className="annual-chart-state" role="status">Memuat histori kejadian...</div>
-            ) : yearlyFloodCounts.length === 0 ? (
-              <div className="annual-chart-state">Belum ada catatan kejadian untuk wilayah ini.</div>
+            ) : yearlyCounts.length === 0 ? (
+              <div className="annual-chart-state">Belum ada catatan kejadian pada data BNPB 2019 sampai 2025 untuk wilayah ini. Bukan berarti tidak pernah terjadi.</div>
             ) : (
               <div className="annual-chart-wrap">
                 <svg
                   className="annual-chart"
                   viewBox="0 0 320 156"
                   role="img"
-                  aria-label={`Jumlah kejadian banjir per tahun untuk ${targetName}, lima tahun hingga ${latestFloodYear}`}
+                  aria-label={`Jumlah kejadian ${disasterName.toLowerCase()} per tahun untuk ${targetName}, lima tahun hingga ${latestYear}`}
                   style={{ color: themeColor }}
                 >
-                  <title>Jumlah kejadian banjir per tahun</title>
-                  <desc>{yearlyFloodCounts.map(({ year, count }) => `${year}: ${count} kejadian`).join('. ')}.</desc>
+                  <title>{`Jumlah kejadian ${disasterName.toLowerCase()} per tahun`}</title>
+                  <desc>{yearlyCounts.map(({ year, count }) => `${year}: ${count} kejadian`).join('. ')}.</desc>
                   {[24, 68, 112].map((y) => (
                     <line key={y} className="annual-chart-grid" x1="30" x2="310" y1={y} y2={y} />
                   ))}
-                  {yearlyFloodCounts.map(({ year, count }, index) => {
-                    const step = 280 / yearlyFloodCounts.length;
+                  {yearlyCounts.map(({ year, count }, index) => {
+                    const step = 280 / yearlyCounts.length;
                     const barWidth = Math.min(34, step * 0.54);
                     const barHeight = count === 0 ? 0 : Math.max(3, (count / chartMaxCount) * 84);
                     const x = 30 + step * index + (step - barWidth) / 2;
@@ -324,7 +323,8 @@ export default function DisasterDetailPage() {
                     );
                   })}
                 </svg>
-                <p className="annual-chart-caption">5 tahun hingga {latestFloodYear}</p>
+                <p className="annual-chart-caption">5 tahun hingga {latestYear}</p>
+                <p className="annual-chart-caption">Berdasarkan catatan BNPB, bisa saja belum lengkap.</p>
               </div>
             )}
           </div>
@@ -408,14 +408,20 @@ export default function DisasterDetailPage() {
           </div>
 
           <div className="factors-section">
-            <h3 className="section-title">{dataContoh ? 'Faktor Penyebab Utama' : 'Faktor Paling Berpengaruh'}</h3>
+            <h3 className="section-title">Faktor yang Memengaruhi</h3>
             {kecObj && !dataContoh && faktorList.length > 0 && (
-              <p className="factors-note">Persentase pengaruh setiap kelompok faktor terhadap hasil klasifikasi (analisis SHAP).</p>
+              <p className="factors-note">Persentase menunjukkan besarnya pengaruh tiap faktor terhadap hasil klasifikasi kecamatan ini (analisis SHAP).</p>
             )}
             {!kecObj && faktorList.length > 0 && (
               <p className="factors-note">Persentase kecamatan yang faktor utamanya sama.</p>
             )}
-            {faktorList.length === 0 && <p className="factors-note">Belum ada data faktor untuk wilayah ini.</p>}
+            {faktorList.length === 0 && (
+              <p className="factors-note">
+                {isLongsor && dataCakupan.length > 0
+                  ? 'Tidak ada faktor yang menonjol di wilayah ini.'
+                  : 'Belum ada data faktor untuk wilayah ini.'}
+              </p>
+            )}
             {faktorList.map((f) => (
               <div className="factor-item" key={f.nama}>
                 <div className="factor-label">

@@ -3,9 +3,11 @@ import provincesCsvUrl from './provinsi.csv?url';
 import districtsCsvUrl from './kabupaten.csv?url';
 import subdistrictsCsvUrl from './kecamatan_Indo_2026-07-03.csv?url';
 import floodWorkbookUrl from './01_data_banjir_final.xlsx?url';
+import landslideEventsUrl from './data_kejadian_longsor.csv?url';
 
 let locationsPromise;
 let floodEventsPromise;
+let landslideEventsPromise;
 
 function parseCsv(source) {
   const result = Papa.parse(source, { header: true, skipEmptyLines: true });
@@ -152,7 +154,60 @@ export function loadFloodEvents() {
   return floodEventsPromise;
 }
 
-// ── Hasil klasifikasi kerawanan (sekarang DATA CONTOH, lihat config.js) ──
+// Satu baris = satu kejadian di satu kecamatan (kode_kec, tanggal)
+export function loadLandslideEvents() {
+  if (!landslideEventsPromise) {
+    landslideEventsPromise = fetch(landslideEventsUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error('File data longsor gagal dimuat.');
+        return response.text();
+      })
+      .then((text) => parseCsv(text).map((row) => ({
+        kode: kodeTanpaTitik(row.kode_kec),
+        year: getYear(row.tanggal),
+      })))
+      .catch((error) => {
+        landslideEventsPromise = undefined;
+        throw error;
+      });
+  }
+
+  return landslideEventsPromise;
+}
+
+// ── Hasil klasifikasi kerawanan ──
+// Banjir dan longsor dibuat oleh dua orang, jadi cara bacanya dipisah.
+// Apa pun format filenya, tiap pembaca harus menghasilkan bentuk yang SAMA:
+//   Map kode_kec (tanpa titik) → { kelas: 'rendah'|'sedang'|'tinggi', skor, faktor: [{ nama, persen }] }
+
+// Format CSV banjir: kode_kec, kelas, skor, faktor_1, persen_1, ... faktor_3, persen_3
+function bacaBarisBanjir(row) {
+  const faktor = [1, 2, 3]
+    .filter((i) => row[`faktor_${i}`])
+    .map((i) => ({ nama: row[`faktor_${i}`], persen: Number(row[`persen_${i}`]) || 0 }));
+  return {
+    kode: kodeTanpaTitik(row.kode_kec),
+    data: { kelas: String(row.kelas).trim().toLowerCase(), skor: Number(row.skor), faktor },
+  };
+}
+
+// Format CSV longsor (hasil model, data_web_longsor.csv). Riwayat kejadiannya
+// dibaca terpisah lewat loadLandslideEvents().
+function bacaBarisLongsor(row) {
+  const faktor = [1, 2, 3]
+    .filter((i) => row[`faktor_${i}`])
+    .map((i) => ({ nama: row[`faktor_${i}`], persen: Number(row[`persen_${i}`]) || 0 }));
+  return {
+    kode: kodeTanpaTitik(row.kode_kec),
+    data: { kelas: String(row.kelas).trim().toLowerCase(), skor: Number(row.skor), faktor },
+  };
+}
+
+const PEMBACA_KERAWANAN = {
+  banjir: bacaBarisBanjir,
+  longsor: bacaBarisLongsor,
+};
+
 const kerawananPromises = {};
 
 export function loadKerawanan(jenis) {
@@ -165,14 +220,8 @@ export function loadKerawanan(jenis) {
       .then((text) => {
         const map = new Map();
         for (const row of parseCsv(text)) {
-          const faktor = [1, 2, 3]
-            .filter((i) => row[`faktor_${i}`])
-            .map((i) => ({ nama: row[`faktor_${i}`], persen: Number(row[`persen_${i}`]) || 0 }));
-          map.set(kodeTanpaTitik(row.kode_kec), {
-            kelas: String(row.kelas).trim().toLowerCase(),
-            skor: Number(row.skor),
-            faktor,
-          });
+          const { kode, data } = PEMBACA_KERAWANAN[jenis](row);
+          map.set(kode, data);
         }
         return map;
       })
