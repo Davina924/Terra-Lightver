@@ -8,20 +8,27 @@ const KELAS = [
   { kelas: 'tinggi', label: 'Tinggi', rentang: 'di atas 0,666', arti: 'Kemungkinan banjir tinggi berdasarkan kondisi wilayah dan riwayat kejadian di wilayah yang serupa.' },
 ];
 
+// Kelas longsor dibagi menurut urutan skor (tiga kelompok sama banyak), bukan ambang tetap seperti banjir
+const KELAS_LONGSOR = [
+  { kelas: 'rendah', label: 'Rendah', rentang: 'sampai 0,136', arti: 'Termasuk sepertiga kecamatan dengan skor terendah. Longsor tetap bisa terjadi.' },
+  { kelas: 'sedang', label: 'Sedang', rentang: 'di atas 0,136 sampai 0,301', arti: 'Termasuk sepertiga kecamatan dengan skor menengah.' },
+  { kelas: 'tinggi', label: 'Tinggi', rentang: 'di atas 0,301', arti: 'Termasuk sepertiga kecamatan dengan skor tertinggi.' },
+];
+
 export default function MetodologiPage() {
   return (
     <div className="info-page">
       <section className="info-hero">
         <p className="info-eyebrow">Metodologi</p>
-        <h1>Bagaimana kelas kerawanan banjir dihitung?</h1>
+        <h1>Bagaimana kelas kerawanan dihitung?</h1>
         <p className="info-lead">
-          Kelas kerawanan banjir di TERRA dihasilkan oleh model <em>machine learning</em> yang mempelajari hubungan
-          antara kondisi wilayah dan riwayat kejadian banjir.
+          Kelas kerawanan di TERRA dihasilkan oleh model <em>machine learning</em> yang mempelajari hubungan
+          antara kondisi wilayah dan riwayat kejadian. Banjir dan tanah longsor memakai model yang terpisah.
         </p>
       </section>
 
       <section className="info-section">
-        <h2>Langkah penyusunan</h2>
+        <h2>Banjir: langkah penyusunan</h2>
         <ol className="info-steps">
           <li><h3>Mengumpulkan riwayat kejadian</h3><p>Data kejadian banjir diambil dari BNPB untuk tahun 2019 sampai 2025 dan dicocokkan dengan batas kecamatan.</p></li>
           <li><h3>Menghitung kondisi setiap kecamatan</h3><p>Kondisi wilayah dihitung dari citra satelit dan data spasial, meliputi ketinggian, kemiringan, curah hujan, tutupan lahan, jenis tanah, dan jarak ke jalan.</p></li>
@@ -33,7 +40,7 @@ export default function MetodologiPage() {
       </section>
 
       <section className="info-section">
-        <h2>Arti kelas kerawanan</h2>
+        <h2>Banjir: arti kelas kerawanan</h2>
         <table className="info-table">
           <thead><tr><th>Kelas</th><th>Nilai peluang</th><th>Arti</th></tr></thead>
           <tbody>{KELAS.map(({ kelas, label, rentang, arti }) => (
@@ -47,8 +54,30 @@ export default function MetodologiPage() {
       </section>
 
       <section className="info-section">
-        <h2>Tanah longsor</h2>
-        <p>Metodologi modul TERRA-LANDSLIDE akan dilengkapi setelah modul tersebut selesai dikembangkan.</p>
+        <h2>Tanah longsor: langkah penyusunan</h2>
+        <ol className="info-steps">
+          <li><h3>Mengumpulkan riwayat kejadian</h3><p>Catatan longsor BNPB tahun 2019 sampai 2025 dicocokkan dengan kecamatan. Dari 7.282 kecamatan, 1.711 memiliki catatan kejadian.</p></li>
+          <li><h3>Menghitung kondisi setiap kecamatan</h3><p>Ada 14 kondisi wilayah dari citra satelit dan data spasial, antara lain ketinggian, kemiringan dan bentuk lereng, aliran permukaan, curah hujan, kelembapan dan sifat tanah, jarak ke sungai, tutupan lahan, vegetasi, dan kepadatan bangunan.</p></li>
+          <li><h3>Menyiapkan data latih dan data uji</h3><p>Semua kecamatan yang pernah longsor dipasangkan dengan kecamatan tanpa catatan longsor yang dipilih acak, dengan perbandingan 1:2. Sebanyak 80% dipakai untuk melatih model dan 20% disimpan untuk pengujian.</p></li>
+          <li><h3>Melatih dan mengoptimasi model</h3><p>Model menggabungkan CatBoost dan jaringan saraf (MLP) dengan teknik <em>stacking ensemble</em>. Pengaturannya dioptimasi dengan <em>Variable Neighborhood Search</em> (VNS).</p></li>
+          <li><h3>Menguji ketepatan model</h3><p>Pada 1.027 kecamatan data uji, nilai ROC-AUC model adalah 0,837. Model mengenali sekitar 63 dari setiap 100 kecamatan yang pernah longsor, sehingga masih ada yang terlewat.</p></li>
+          <li><h3>Menentukan kelas kerawanan</h3><p>Seluruh kecamatan diurutkan menurut skor model, lalu dibagi menjadi tiga kelompok yang jumlahnya hampir sama.</p></li>
+          <li><h3>Menjelaskan faktor yang berpengaruh</h3><p>Tiga faktor yang paling menaikkan skor kecamatan dihitung dengan analisis SHAP. Faktor yang sulit dipahami sebagai pemicu longsor, misalnya lereng landai, tidak ditampilkan.</p></li>
+        </ol>
+      </section>
+
+      <section className="info-section">
+        <h2>Tanah longsor: arti kelas kerawanan</h2>
+        <table className="info-table">
+          <thead><tr><th>Kelas</th><th>Skor model</th><th>Arti</th></tr></thead>
+          <tbody>{KELAS_LONGSOR.map(({ kelas, label, rentang, arti }) => (
+            <tr key={kelas}>
+              <td><span className="info-swatch" style={{ background: WARNA_KELAS[kelas] }} aria-hidden="true" />{label}</td>
+              <td>{rentang}</td><td>{arti}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <p className="info-note">Kelas longsor bersifat relatif, yaitu membandingkan satu kecamatan dengan kecamatan lain. Skor bukan peluang pasti terjadinya longsor. Faktor yang ditampilkan menjelaskan pola yang dipelajari model, bukan bukti sebab-akibat.</p>
       </section>
 
       <section className="info-section">
