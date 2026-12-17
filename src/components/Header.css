@@ -172,9 +172,7 @@
   font-weight: 700;
 }
 
-.header-nav-link.is-active::after {
-  background-color: #176b4f;
-}
+/* Menu aktif dibedakan lewat warna dan tebal huruf, tanpa garis bawah */
 
 .header-nav-link:focus-visible,
 .header-menu-toggle:focus-visible,
