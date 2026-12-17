@@ -16,6 +16,12 @@ export default function Header() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
 
   return (
+    <>
+    {/* Hanya tampil di HP, karena blok kanan header disembunyikan di sana */}
+    <div className="header-attribution">
+      <img src={logoBpbd} alt="" />
+      <span>Didampingi BPBD Jawa Timur · Tugas Akhir ITS</span>
+    </div>
     <header className="header-container">
       <div className="header-main">
         <Link to="/" className="header-left" onClick={() => setMenuTerbuka(false)}>
@@ -66,5 +72,6 @@ export default function Header() {
         </div>
       </div>
     </header>
+    </>
   );
 }
