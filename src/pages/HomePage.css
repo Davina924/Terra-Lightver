@@ -408,11 +408,12 @@
 }
 
 @media (max-width: 760px) {
+  /* di HP peta mengisi ruang kosong di bawah form */
   .home-map-bg {
-    top: 40px;
-    width: 150vw;
+    top: 330px;
+    width: 175vw;
     transform: translateX(-50%);
-    opacity: 0.08;
+    opacity: 0.14;
   }
 
   .journey-fields {
@@ -423,7 +424,8 @@
 @media (max-width: 600px) {
   .home-overlay {
     width: min(100% - 20px, 760px);
-    padding: 24px 0 32px;
+    justify-content: flex-start;
+    padding: 28px 0 32px;
   }
 
   .hero-title {
