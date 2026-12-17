@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="footer-container">
       <p>
-        Informasi Kerentanan Bencana ini ditujukan untuk kebutuhan mitigasi, edukasi, dan pendukung keputusan otoritas setempat. Selalu konfirmasi dengan pihak berwenang (BNPB/BPBD) saat kondisi darurat aktual.
+        Informasi Kerawanan Bencana ini ditujukan sebagai media edukasi dan mitigasi bagi masyarakat. Saat kondisi darurat, ikuti arahan BPBD setempat atau hubungi 112.
       </p>
     </footer>
   );
