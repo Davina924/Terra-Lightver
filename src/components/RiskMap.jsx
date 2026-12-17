@@ -37,6 +37,11 @@ function fokuskanPeta(map, fiturFokus) {
   map.fitBounds(INDONESIA);
 }
 
+// Beberapa batas kecamatan menyertakan titik; jangan digambar sebagai pin.
+function titikTersembunyi(_fitur, latlng) {
+  return L.circleMarker(latlng, { radius: 0, opacity: 0, fillOpacity: 0, interactive: false });
+}
+
 function namaRapi(teks) {
   return String(teks ?? '').toLowerCase().replace(/(^|\s)\S/g, (h) => h.toUpperCase());
 }
@@ -201,7 +206,7 @@ export default function RiskMap({
 
         {/* Lapisan 2 (paling atas): kecamatan */}
         {geo?.features?.length > 0 && (
-          <GeoJSON key={geoKey} data={geo} style={style} onEachFeature={onEachFeature} />
+          <GeoJSON key={geoKey} data={geo} style={style} onEachFeature={onEachFeature} pointToLayer={titikTersembunyi} />
         )}
 
         {rute?.geometry?.coordinates?.length > 0 && (
