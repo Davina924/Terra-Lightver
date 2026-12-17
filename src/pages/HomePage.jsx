@@ -120,8 +120,8 @@ export default function HomePage() {
       <div className="home-map-bg" aria-hidden="true" />
       <div className="home-overlay">
         <div className="home-hero">
-          <h1 className="hero-title">Seberapa rawan wilayahmu terhadap banjir dan tanah longsor?</h1>
-          <p className="hero-subtitle">Pilih kecamatan, kabupaten, atau provinsi, atau masukkan rute perjalananmu, untuk melihat tingkat kerawanannya.</p>
+          <h1 className="hero-title">Bagaimana tingkat kerawanan banjir dan tanah longsor di wilayahmu?</h1>
+          <p className="hero-subtitle">Cari wilayahmu atau masukkan rute perjalanan untuk melihat tingkat kerawanannya.</p>
         </div>
 
         <div className="check-mode-card">
