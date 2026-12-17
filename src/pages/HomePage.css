@@ -2,6 +2,8 @@
   /* naik ke bawah header transparan (tinggi header 73px) */
   margin-top: -73px;
   padding-top: 73px;
+  padding-bottom: 44px; /* ruang untuk footer yang menempel di dasar layar */
+  box-sizing: border-box;
   width: 100%;
   flex: 1;
   background:
@@ -20,12 +22,12 @@
   /* di tengah, besar, jadi latar seluruh hero. Posisi tetap dari atas supaya
      tidak bergeser saat tinggi konten berubah (Cek Wilayah / Cek Perjalanan). */
   left: 50%;
-  top: 0;
-  width: min(104vw, 1500px);
+  top: 440px;
+  width: min(88vw, 1300px);
   aspect-ratio: 520 / 390;
-  transform: translate(-50%, -20%);
+  transform: translate(-50%, -50%);
   background: #0f766e;
-  opacity: 0.16;
+  opacity: 0.1;
   -webkit-mask: url('../assets/indonesia-map-latar.svg') center / contain no-repeat;
   mask: url('../assets/indonesia-map-latar.svg') center / contain no-repeat;
   pointer-events: none;
@@ -47,7 +49,7 @@
 
 .home-hero {
   width: 100%;
-  max-width: 820px;
+  max-width: 940px;
   margin-bottom: 28px;
   text-align: center;
 }
@@ -61,7 +63,7 @@
   margin: 0 0 14px;
   letter-spacing: -0.035em;
   color: #0f172a;
-  max-width: 820px;
+  max-width: 940px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -535,4 +537,9 @@
     font-size: 0.76rem;
   }
 
+}
+@media (max-width: 860px) {
+  .home-container {
+    padding-bottom: 0;
+  }
 }

@@ -18,6 +18,16 @@
   text-align: center;
 }
 
+@media (min-width: 861px) {
+  .footer-container.is-fixed {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1100;
+  }
+}
+
 @media (max-width: 600px) {
   .footer-container {
     font-size: 11px;
