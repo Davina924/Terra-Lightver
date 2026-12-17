@@ -363,25 +363,9 @@ export default function DisasterDetailPage() {
             </RiskMap>
           </div>
 
-          <div className="mitigation-card" style={{ backgroundColor: palette.soft }}>
-            <h3 className="section-title">Yang Perlu Dilakukan: {disasterName}</h3>
-            <div className="mitigation-grid">
-              {mitigasi.map(([judul, isi], i) => (
-                <div className="mitigation-item" key={judul}>
-                  <div className="mitigation-number" style={{ color: themeColor }}>{i + 1}</div>
-                  <div>
-                    <h4>{judul}</h4>
-                    <p>{isi}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="emergency-line">Keadaan darurat? Hubungi <strong>112</strong> atau BPBD setempat.</p>
-          </div>
-        </div>
-
-        {/* KOLOM KANAN */}
-        <div className="col-right">
+          {/* RINGKASAN WILAYAH: rata di bawah peta */}
+          <div className="col-right summary-strip">
+          <div className="summary-result">
           <div className="result-header">
             <h3 className="section-title">Hasil Klasifikasi Kerawanan</h3>
             <span style={{ color: themeColor, fontWeight: 600, fontSize: '14px' }}>{disasterName}</span>
@@ -411,6 +395,8 @@ export default function DisasterDetailPage() {
                 ))}
               </div>
             )}
+          </div>
+
           </div>
 
           <div className="region-stats">
@@ -445,6 +431,23 @@ export default function DisasterDetailPage() {
                 </div>
               </div>
             ))}
+          </div>
+          </div>
+
+          <div className="mitigation-card" style={{ backgroundColor: palette.soft }}>
+            <h3 className="section-title">Yang Perlu Dilakukan: {disasterName}</h3>
+            <div className="mitigation-grid">
+              {mitigasi.map(([judul, isi], i) => (
+                <div className="mitigation-item" key={judul}>
+                  <div className="mitigation-number" style={{ color: themeColor }}>{i + 1}</div>
+                  <div>
+                    <h4>{judul}</h4>
+                    <p>{isi}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="emergency-line">Keadaan darurat? Hubungi <strong>112</strong> atau BPBD setempat.</p>
           </div>
         </div>
       </div>
