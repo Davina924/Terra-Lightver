@@ -4,7 +4,6 @@ import './HomePage.css';
 import SearchModal from '../components/SearchModal.jsx'; 
 import LocationAutocomplete from '../components/LocationAutocomplete.jsx';
 import { loadLocations } from '../data/loadDatasets.js';
-import indonesiaMapUrl from '../assets/indonesia-map.svg';
 import { cariKoordinat, ambilRute } from '../data/routing.js';
 
 export default function HomePage() {
@@ -118,25 +117,11 @@ export default function HomePage() {
 
   return (
     <div className="home-container">
+      <div className="home-map-bg" aria-hidden="true" />
       <div className="home-overlay">
         <div className="home-hero">
-          <div className="hero-copy">
-            <div className="hero-badge"><span className="badge-dot"></span> BANJIR · TANAH LONGSOR</div>
-            <h1 className="hero-title">Kenali Kerawanan Bencana <span>Wilayahmu</span></h1>
-            <p className="hero-subtitle">Pilih wilayah untuk melihat tingkat kerawanan banjir dan tanah longsor berdasarkan analisis geospasial nasional.</p>
-
-            <div className="hero-highlights" aria-label="Ringkasan fitur utama">
-              <span className="highlight-pill">Data per wilayah</span>
-              <span className="highlight-pill">Analisis cepat</span>
-              <span className="highlight-pill">Mitigasi jelas</span>
-            </div>
-          </div>
-
-          <div className="hero-visual" aria-hidden="true">
-            <div className="indonesia-map-art">
-              <img className="indonesia-map-image" src={indonesiaMapUrl} alt="" />
-            </div>
-          </div>
+          <h1 className="hero-title">Seberapa rawan wilayahmu terhadap banjir dan tanah longsor?</h1>
+          <p className="hero-subtitle">Pilih kecamatan, kabupaten, atau provinsi, atau masukkan rute perjalananmu, untuk melihat tingkat kerawanannya.</p>
         </div>
 
         <div className="check-mode-card">
