@@ -6,7 +6,7 @@ import {
   loadFloodEvents, loadLandslideEvents, loadLocations, loadKerawanan, loadGeoProvinsi,
   normalizeRegionName, kodeTanpaTitik,
 } from '../data/loadDatasets.js';
-import { PAKAI_DATA_CONTOH, WARNA_KELAS, LABEL_KELAS } from '../data/config.js';
+import { PAKAI_DATA_CONTOH, WARNA_KELAS, LABEL_KELAS, TANGGAL_PEMBARUAN } from '../data/config.js';
 
 // Rekomendasi mitigasi per jenis bencana & kelas kerawanan.
 // Silakan disesuaikan setelah konsultasi dengan BPBD.
@@ -252,6 +252,17 @@ export default function DisasterDetailPage() {
             </button>
           </div>
 
+          {/* Khusus layar ponsel: kelas terlihat tanpa scroll */}
+          <div className="mobile-status" style={{ borderColor: warnaStatus }}>
+            <span>{kecObj ? 'Kerawanan' : 'Kerawanan dominan'} {disasterName}</span>
+            <strong
+              className="score-badge"
+              style={{ backgroundColor: warnaStatus, color: kelasUtama === 'sedang' ? '#3b2a00' : '#fff' }}
+            >
+              {labelStatus}
+            </strong>
+          </div>
+
           <div className="dropdown-group">
             <div className="dropdown-mock">{provName} <span>▼</span></div>
             {kabName && <div className="dropdown-mock">{kabName} <span>▼</span></div>}
@@ -405,6 +416,7 @@ export default function DisasterDetailPage() {
           <div className="region-stats">
             <div className="stat-row"><span>Luas Wilayah</span> <strong>{formatLuas(luasKm2)}</strong></div>
             <div className="stat-row"><span>{subWilayah[0]}</span> <strong>{subWilayah[1]}</strong></div>
+            <div className="stat-row"><span>Data Diperbarui</span> <strong>{TANGGAL_PEMBARUAN[disasterType] ?? 'Belum dicantumkan'}</strong></div>
           </div>
 
           <div className="factors-section">

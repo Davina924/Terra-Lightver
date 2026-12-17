@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { WARNA_KELAS } from '../data/config.js';
+import { WARNA_KELAS, TANGGAL_PEMBARUAN } from '../data/config.js';
 import './InfoPage.css';
 
 const KELAS = [
@@ -51,6 +51,7 @@ export default function MetodologiPage() {
           ))}</tbody>
         </table>
         <p className="info-note">Kelas kerawanan menggambarkan kemungkinan terjadinya banjir, bukan ketinggian genangan atau besarnya kerugian.</p>
+        <p className="info-note">Data hasil klasifikasi banjir diperbarui: {TANGGAL_PEMBARUAN.banjir ?? 'belum dicantumkan'}.</p>
       </section>
 
       <section className="info-section">
@@ -78,6 +79,7 @@ export default function MetodologiPage() {
           ))}</tbody>
         </table>
         <p className="info-note">Kelas longsor bersifat relatif, yaitu membandingkan satu kecamatan dengan kecamatan lain. Skor bukan peluang pasti terjadinya longsor. Faktor yang ditampilkan menjelaskan pola yang dipelajari model, bukan bukti sebab-akibat.</p>
+        <p className="info-note">Data hasil klasifikasi tanah longsor diperbarui: {TANGGAL_PEMBARUAN.longsor ?? 'belum dicantumkan'}.</p>
       </section>
 
       <section className="info-section">

@@ -16,6 +16,13 @@ export const PAKAI_DATA_CONTOH = {
   longsor: false,
 };
 
+// Tanggal hasil model di CSV terakhir dibuat (bukan periode kejadian 2019 sampai 2025).
+// Ubah setiap kali CSV diganti. null = belum dipastikan.
+export const TANGGAL_PEMBARUAN = {
+  banjir: null,
+  longsor: '14 Desember 2026',
+};
+
 // Warna kelas kerawanan (hijau-kuning-merah, mudah dipahami awam)
 export const WARNA_KELAS = {
   rendah: '#2e9d5b',
