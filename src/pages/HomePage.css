@@ -427,36 +427,102 @@
   }
 
   .hero-title {
-    letter-spacing: -0.05em;
+    font-size: 1.6rem;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    margin-bottom: 10px;
   }
 
   .hero-subtitle {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .home-hero {
+    margin-bottom: 18px;
+  }
+
+  .check-mode-label {
+    margin-bottom: 8px;
+    font-size: 0.66rem;
+  }
+
+  /* dua kartu pilihan berdampingan, tanpa teks penjelasan */
+  .check-mode-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .check-mode-option {
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .check-mode-option small {
+    display: none;
+  }
+
+  .check-mode-option strong {
+    font-size: 0.82rem;
+  }
+
+  .check-mode-icon {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    border-radius: 9px;
+  }
+
+  .check-mode-icon svg {
+    width: 15px;
+    height: 15px;
   }
 
   .search-card {
-    padding: 18px 16px 14px;
+    padding: 14px;
+    border-radius: 20px;
   }
 
-  .check-mode-options,
   .journey-fields {
     grid-template-columns: 1fr;
   }
 
+  .btn-submit {
+    padding: 13px 14px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+  }
+
+  .quick-select-title {
+    margin-bottom: 8px;
+    font-size: 0.7rem;
+  }
+
   .journey-start-card {
-    padding: 18px 16px;
+    padding: 16px 14px;
+  }
+
+  .journey-start-card h2 {
+    font-size: 1.15rem;
+  }
+
+  .journey-start-card h2 + p {
+    display: none;
   }
 
   .location-input {
-    font-size: 0.94rem;
+    font-size: 0.88rem;
   }
 
   .quick-buttons {
-    gap: 8px;
+    gap: 6px;
   }
 
   .btn-quick {
-    padding: 9px 12px;
+    padding: 7px 11px;
+    font-size: 0.76rem;
   }
 
 }

@@ -121,7 +121,7 @@ export default function HomePage() {
       <div className="home-overlay">
         <div className="home-hero">
           <h1 className="hero-title">Bagaimana tingkat kerawanan banjir dan tanah longsor di wilayahmu?</h1>
-          <p className="hero-subtitle">Cari wilayahmu atau masukkan rute perjalanan untuk melihat tingkat kerawanannya.</p>
+          <p className="hero-subtitle">Cek kerawanan wilayah atau rute perjalananmu.</p>
         </div>
 
         <div className="check-mode-card">
@@ -172,7 +172,7 @@ export default function HomePage() {
           <div className="input-box" onClick={() => setIsModalOpen(true)} style={{ cursor: 'pointer' }}>
             <input
               type="text" 
-              placeholder="Cari provinsi, kabupaten/kota, atau kecamatan..."
+              placeholder="Ketik nama wilayah"
               className="location-input"
               value={isModalOpen ? searchQuery : displayLocation}
               onFocus={() => {
@@ -210,7 +210,7 @@ export default function HomePage() {
             disabled={!isReadyToSubmit}
             onClick={() => navigate('/detail', { state: { dataTarget: selection } })}
           >
-            {isReadyToSubmit ? `Analisis Kerawanan ${displayLocation} ➔` : 'Pilih minimal satu wilayah untuk melanjutkan'}
+            {isReadyToSubmit ? `Analisis Kerawanan ${displayLocation} ➔` : 'Pilih wilayah untuk melanjutkan'}
           </button>
         </div>
         ) : (
