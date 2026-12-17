@@ -14,13 +14,14 @@
 /* Peta Indonesia sebagai siluet latar, tidak mengambil tempat */
 .home-map-bg {
   position: absolute;
-  right: -2%;
-  top: 46%;
-  width: min(62vw, 860px);
+  /* sejajar dengan tepi kanan isi halaman (lebar 1200px), bukan tepi layar */
+  right: max(16px, calc((100% - 1200px) / 2));
+  top: 50%;
+  width: min(58vw, 720px);
   aspect-ratio: 520 / 390;
   transform: translateY(-50%);
   background: #0f766e;
-  opacity: 0.2;
+  opacity: 0.22;
   -webkit-mask: url('../assets/indonesia-map-latar.svg') center / contain no-repeat;
   mask: url('../assets/indonesia-map-latar.svg') center / contain no-repeat;
   pointer-events: none;
@@ -49,13 +50,13 @@
 
 .hero-title {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
   line-height: 1.1;
   font-weight: 800;
   margin: 0 0 14px;
   letter-spacing: -0.035em;
   color: #0f172a;
-  max-width: 640px;
+  max-width: 720px;
 }
 
 .hero-subtitle {
