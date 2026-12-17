@@ -543,3 +543,13 @@
     padding-bottom: 0;
   }
 }
+
+/* Desktop: peta latar ikut ukuran layar (bukan ukuran huruf), jadi tidak mengecil saat di-zoom */
+@media (min-width: 861px) {
+  .home-map-bg {
+    position: fixed;
+    top: 46vh;
+    width: 108vw;
+    transform: translate(-50%, -50%);
+  }
+}
