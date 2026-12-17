@@ -198,7 +198,45 @@
   color: #315845;
 }
 
+/* Layar laptop: kecilkan jarak dan huruf sedikit supaya teks "Tugas Akhir" tetap muat */
 @media (max-width: 1440px) {
+  .header-main {
+    column-gap: 16px;
+    padding: 0 24px 0 20px;
+  }
+  .header-left {
+    gap: 10px;
+  }
+  .header-title {
+    font-size: 22px;
+  }
+  .header-subtitle {
+    font-size: 11px;
+  }
+  .header-nav {
+    gap: 2px;
+  }
+  .header-nav-link {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .header-right {
+    gap: 14px;
+  }
+  .header-instansi {
+    gap: 8px;
+  }
+  .instansi-text {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .header-partner {
+    padding-left: 14px;
+  }
+}
+
+/* Di bawah ini ruangnya benar-benar tidak cukup, teks instansi disembunyikan */
+@media (max-width: 1240px) {
   .header-instansi {
     display: none;
   }
