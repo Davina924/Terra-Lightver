@@ -121,7 +121,7 @@ export default function HomePage() {
       <div className="home-overlay">
         <div className="home-hero">
           <h1 className="hero-title">Bagaimana tingkat kerawanan banjir dan tanah longsor di wilayahmu?</h1>
-          <p className="hero-subtitle">Cek kerawanan wilayah atau rute perjalananmu.</p>
+          <p className="hero-subtitle">Cek kerawanan wilayah atau rute perjalananmu, lengkap dengan langkah mitigasinya.</p>
         </div>
 
         <div className="check-mode-card">
