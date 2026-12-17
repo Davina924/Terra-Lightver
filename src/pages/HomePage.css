@@ -1,4 +1,7 @@
 .home-container {
+  /* naik ke bawah header transparan (tinggi header 73px) */
+  margin-top: -73px;
+  padding-top: 73px;
   width: 100%;
   flex: 1;
   background:
@@ -422,6 +425,11 @@
 }
 
 @media (max-width: 600px) {
+  .home-container {
+    margin-top: -61px;
+    padding-top: 61px;
+  }
+
   .home-overlay {
     width: min(100% - 20px, 760px);
     justify-content: flex-start;

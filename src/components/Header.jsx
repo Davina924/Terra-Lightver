@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import './Header.css';
 import flagIndonesia from '../assets/Flag_of_Indonesia.png'; 
 import logoBpbd from '../assets/logo_bpbd.png';
@@ -14,6 +14,18 @@ const MENU = [
 
 export default function Header() {
   const [menuTerbuka, setMenuTerbuka] = useState(false);
+  const [sudahScroll, setSudahScroll] = useState(false);
+  const diBeranda = useLocation().pathname === '/';
+
+  // Di beranda header transparan, jadi putih setelah halaman di-scroll
+  useEffect(() => {
+    const cek = () => setSudahScroll(window.scrollY > 8);
+    cek();
+    window.addEventListener('scroll', cek, { passive: true });
+    return () => window.removeEventListener('scroll', cek);
+  }, []);
+
+  const transparan = diBeranda && !sudahScroll && !menuTerbuka;
 
   return (
     <>
@@ -22,7 +34,7 @@ export default function Header() {
       <img src={logoBpbd} alt="" />
       <span>Didampingi BPBD Jawa Timur · Tugas Akhir ITS</span>
     </div>
-    <header className="header-container">
+    <header className={`header-container ${transparan ? 'is-transparent' : ''}`}>
       <div className="header-main">
         <Link to="/" className="header-left" onClick={() => setMenuTerbuka(false)}>
           <img src={logoTerra} alt="Logo TERRA" className="header-logo" />
