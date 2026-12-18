@@ -553,3 +553,51 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* iPhone: kotak tanggal punya lebar bawaan sendiri sehingga keluar dari kartu */
+.journey-schedule-fields,
+.journey-schedule-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.journey-schedule-field input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+  text-align: left;
+}
+
+.journey-schedule-field input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* HP: kartu perjalanan diringkas */
+@media (max-width: 600px) {
+  .journey-start-card {
+    padding: 14px 12px;
+  }
+
+  .journey-start-card .search-label {
+    display: none;
+  }
+
+  .journey-start-card h2 {
+    font-size: 1rem;
+  }
+
+  .journey-fields {
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  .journey-fields input,
+  .journey-schedule-field input {
+    height: 42px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 16px; /* di bawah 16px iPhone memperbesar halaman saat diketik */
+  }
+}

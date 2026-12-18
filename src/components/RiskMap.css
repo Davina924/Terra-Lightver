@@ -396,3 +396,34 @@
   line-height: 1.5;
   color: #475569;
 }
+
+/* Tutup garis putih antar petak peta saat browser di-zoom / skala layar 125% */
+.risk-map img.leaflet-tile {
+  width: 257px !important;
+  height: 257px !important;
+  mix-blend-mode: normal !important;
+}
+
+/* HP: label kerawanan satu baris penuh, legenda jadi satu baris di dasar peta */
+@media (max-width: 640px) {
+  .risk-map .map-overlay-info .risk-badge {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    max-width: none;
+  }
+
+  .risk-map .risk-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 10px;
+    left: 8px;
+    right: 8px;
+    bottom: 22px;
+    padding: 5px 8px;
+  }
+
+  .risk-map .legend-title {
+    display: none;
+  }
+}

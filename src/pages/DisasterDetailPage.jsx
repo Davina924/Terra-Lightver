@@ -54,6 +54,9 @@ const PALET = {
 
 function cariNama(list, nama) {
   if (!nama) return null;
+  // Nama persis didahulukan supaya "Kota Malang" tidak tertukar dengan "Kab. Malang"
+  const persis = list?.find((item) => item.name === nama);
+  if (persis) return persis;
   const target = normalizeRegionName(nama);
   return list?.find((item) => normalizeRegionName(item.name) === target) ?? null;
 }
@@ -75,6 +78,21 @@ export default function DisasterDetailPage() {
   const [landslideDataError, setLandslideDataError] = useState('');
   const [kerawanan, setKerawanan] = useState({});   // { banjir: Map, longsor: Map }
   const [geo, setGeo] = useState(null);
+  const [layarPenuh, setLayarPenuh] = useState(false);
+  const [panelTampil, setPanelTampil] = useState(true);
+
+  // Mode peta layar penuh (desktop): kunci scroll dan keluar dengan tombol Esc
+  useEffect(() => {
+    if (!layarPenuh) return undefined;
+    const tekan = (event) => { if (event.key === 'Escape') setLayarPenuh(false); };
+    window.scrollTo(0, 0);
+    document.body.classList.add('peta-penuh-aktif');
+    window.addEventListener('keydown', tekan);
+    return () => {
+      document.body.classList.remove('peta-penuh-aktif');
+      window.removeEventListener('keydown', tekan);
+    };
+  }, [layarPenuh]);
 
   // ── 1. Nama wilayah dari halaman sebelumnya ─────────────────────────
   const dataTarget = state?.dataTarget;
@@ -88,6 +106,24 @@ export default function DisasterDetailPage() {
   const provObj = cariNama(locations, provName);
   const kabObj = cariNama(provObj?.kabupaten, kabName);
   const kecObj = cariNama(kabObj?.kecamatan, kecName);
+
+  // Ganti wilayah langsung dari halaman ini lewat dropdown
+  const gantiWilayah = (target) => navigate('/detail', { replace: true, state: { ...state, dataTarget: target } });
+  const pilihProvinsi = (id) => {
+    if (id === 'indonesia') return gantiWilayah({ scope: 'indonesia' });
+    const provinsi = locations.find((item) => String(item.id) === id);
+    return gantiWilayah({ provinsi, kabupaten: null, kecamatan: null });
+  };
+  const pilihKabupaten = (id) => gantiWilayah({
+    provinsi: provObj,
+    kabupaten: provObj.kabupaten.find((item) => String(item.id) === id) ?? null,
+    kecamatan: null,
+  });
+  const pilihKecamatan = (id) => gantiWilayah({
+    provinsi: provObj,
+    kabupaten: kabObj,
+    kecamatan: kabObj.kecamatan.find((item) => String(item.id) === id) ?? null,
+  });
 
   const semuaKecProv = useMemo(
     () => (isIndonesia ? locations : provObj ? [provObj] : []).flatMap((prov) => (
@@ -228,7 +264,7 @@ export default function DisasterDetailPage() {
   const mitigasi = MITIGASI[disasterType][kelasUtama ?? 'sedang'];
 
   return (
-    <div className="dashboard-container">
+    <div className={`dashboard-container ${layarPenuh ? 'peta-penuh' : ''} ${panelTampil ? '' : 'panel-sembunyi'}`}>
       <div className="dashboard-subheader">
         <button className="btn-back" onClick={() => navigate('/')}>❮ Kembali</button>
         <div className="breadcrumbs">
@@ -264,9 +300,38 @@ export default function DisasterDetailPage() {
           </div>
 
           <div className="dropdown-group">
-            <div className="dropdown-mock">{provName} <span>▼</span></div>
-            {kabName && <div className="dropdown-mock">{kabName} <span>▼</span></div>}
-            {kecName && <div className="dropdown-mock">{kecName} <span>▼</span></div>}
+            <select
+              className="dropdown-mock"
+              aria-label="Provinsi"
+              value={isIndonesia ? 'indonesia' : String(provObj?.id ?? '')}
+              onChange={(event) => pilihProvinsi(event.target.value)}
+              disabled={locations.length === 0}
+            >
+              <option value="indonesia">Seluruh Indonesia</option>
+              {locations.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
+            </select>
+            {!isIndonesia && provObj && (
+              <select
+                className="dropdown-mock"
+                aria-label="Kabupaten atau kota"
+                value={String(kabObj?.id ?? '')}
+                onChange={(event) => pilihKabupaten(event.target.value)}
+              >
+                <option value="">Semua kabupaten/kota</option>
+                {provObj.kabupaten.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
+              </select>
+            )}
+            {!isIndonesia && kabObj && (
+              <select
+                className="dropdown-mock"
+                aria-label="Kecamatan"
+                value={String(kecObj?.id ?? '')}
+                onChange={(event) => pilihKecamatan(event.target.value)}
+              >
+                <option value="">Semua kecamatan</option>
+                {kabObj.kecamatan.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
+              </select>
+            )}
           </div>
 
           <div className="history-section">
@@ -344,6 +409,16 @@ export default function DisasterDetailPage() {
         {/* KOLOM TENGAH */}
         <div className="col-center">
           <div className="map-card">
+            <div className="map-tools">
+              {layarPenuh && (
+                <button type="button" onClick={() => setPanelTampil((tampil) => !tampil)}>
+                  {panelTampil ? 'Sembunyikan panel' : 'Tampilkan panel'}
+                </button>
+              )}
+              <button type="button" onClick={() => { setLayarPenuh((penuh) => !penuh); setPanelTampil(true); }}>
+                {layarPenuh ? '✕ Keluar layar penuh' : '⛶ Layar penuh'}
+              </button>
+            </div>
             <RiskMap
               jenis={disasterType}
               geo={geo}
@@ -352,6 +427,8 @@ export default function DisasterDetailPage() {
               kodeTerpilih={kecObj ? kodeTanpaTitik(kecObj.kode) : null}
               dataContoh={dataContoh}
               showRoutePlanner={isJourneyMode}
+              adaPanel={layarPenuh && panelTampil}
+              layarPenuh={layarPenuh}
             >
               <div className="map-overlay-info">
                 <h3>Fokus Wilayah {targetName.replace(/(Kec\. |Kab\. )/g, '')}</h3>
