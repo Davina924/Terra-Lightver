@@ -184,12 +184,7 @@ export function loadLandslideEvents() {
 function bacaBarisBanjir(row) {
   const faktor = [1, 2, 3]
     .filter((i) => row[`faktor_${i}`])
-    .map((i) => ({
-      nama: row[`faktor_${i}`],
-      persen: Number(row[`persen_${i}`]) || 0,
-      // kelompok faktor (mis. "Curah hujan"), untuk rangkuman kabupaten, provinsi, dan nasional
-      kelompok: row[`kelompok_${i}`] || null,
-    }));
+    .map((i) => ({ nama: row[`faktor_${i}`], persen: Number(row[`persen_${i}`]) || 0, kelompok: row[`kelompok_${i}`] || null }));
   return {
     kode: kodeTanpaTitik(row.kode_kec),
     data: { kelas: String(row.kelas).trim().toLowerCase(), skor: Number(row.skor), faktor },
