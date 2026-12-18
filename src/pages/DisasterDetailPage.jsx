@@ -79,6 +79,14 @@ export default function DisasterDetailPage() {
   const [kerawanan, setKerawanan] = useState({});   // { banjir: Map, longsor: Map }
   const [geo, setGeo] = useState(null);
   const [layarPenuh, setLayarPenuh] = useState(false);
+  const [layarHp, setLayarHp] = useState(() => window.matchMedia('(max-width: 640px)').matches);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)');
+    const ubah = () => setLayarHp(media.matches);
+    media.addEventListener('change', ubah);
+    return () => media.removeEventListener('change', ubah);
+  }, []);
   const [panelTampil, setPanelTampil] = useState(true);
 
   // Mode peta layar penuh (desktop): kunci scroll dan keluar dengan tombol Esc
@@ -300,37 +308,46 @@ export default function DisasterDetailPage() {
           </div>
 
           <div className="dropdown-group">
-            <select
-              className="dropdown-mock"
-              aria-label="Provinsi"
-              value={isIndonesia ? 'indonesia' : String(provObj?.id ?? '')}
-              onChange={(event) => pilihProvinsi(event.target.value)}
-              disabled={locations.length === 0}
-            >
-              <option value="indonesia">Seluruh Indonesia</option>
-              {locations.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
-            </select>
-            {!isIndonesia && provObj && (
+            <label className="dropdown-field">
+              <span>Provinsi</span>
               <select
                 className="dropdown-mock"
-                aria-label="Kabupaten atau kota"
-                value={String(kabObj?.id ?? '')}
-                onChange={(event) => pilihKabupaten(event.target.value)}
+                aria-label="Provinsi"
+                value={isIndonesia ? 'indonesia' : String(provObj?.id ?? '')}
+                onChange={(event) => pilihProvinsi(event.target.value)}
+                disabled={locations.length === 0}
               >
-                <option value="">Semua kabupaten/kota</option>
-                {provObj.kabupaten.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
+                <option value="indonesia">Seluruh Indonesia</option>
+                {locations.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
               </select>
+            </label>
+            {!isIndonesia && provObj && (
+              <label className="dropdown-field">
+                <span>Kabupaten / Kota</span>
+                <select
+                  className="dropdown-mock"
+                  aria-label="Kabupaten atau kota"
+                  value={String(kabObj?.id ?? '')}
+                  onChange={(event) => pilihKabupaten(event.target.value)}
+                >
+                  <option value="">{layarHp ? 'Semua' : 'Semua kabupaten/kota'}</option>
+                  {provObj.kabupaten.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
+                </select>
+              </label>
             )}
             {!isIndonesia && kabObj && (
-              <select
-                className="dropdown-mock"
-                aria-label="Kecamatan"
-                value={String(kecObj?.id ?? '')}
-                onChange={(event) => pilihKecamatan(event.target.value)}
-              >
-                <option value="">Semua kecamatan</option>
-                {kabObj.kecamatan.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
-              </select>
+              <label className="dropdown-field">
+                <span>Kecamatan</span>
+                <select
+                  className="dropdown-mock"
+                  aria-label="Kecamatan"
+                  value={String(kecObj?.id ?? '')}
+                  onChange={(event) => pilihKecamatan(event.target.value)}
+                >
+                  <option value="">{layarHp ? 'Semua' : 'Semua kecamatan'}</option>
+                  {kabObj.kecamatan.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
+                </select>
+              </label>
             )}
           </div>
 
@@ -400,7 +417,7 @@ export default function DisasterDetailPage() {
                   })}
                 </svg>
                 <p className="annual-chart-caption">5 tahun hingga {latestYear}</p>
-                <p className="annual-chart-caption">Berdasarkan catatan BNPB, bisa saja belum lengkap.</p>
+                <p className="annual-chart-caption">Berdasarkan catatan BNPB, <span className="caption-lanjut">bisa saja belum lengkap.</span></p>
               </div>
             )}
           </div>

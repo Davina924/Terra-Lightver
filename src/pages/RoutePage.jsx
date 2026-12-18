@@ -150,7 +150,7 @@ export default function RoutePage() {
   return (
     <main className={`route-page${layarPenuh ? ' rute-penuh' : ''}${panelTampil ? '' : ' panel-sembunyi'}`}>
       <header className="route-page-header">
-        <button type="button" className="route-back" onClick={() => navigate('/')}>← Beranda</button>
+        <button type="button" className="route-back" onClick={() => navigate('/')}>❮ Kembali</button>
         <div>
           <p className="route-kicker">Analisis perjalanan</p>
           <h1>{route.origin.label.split(',')[0]} <span>→</span> {route.destination.label.split(',')[0]}</h1>
@@ -186,15 +186,37 @@ export default function RoutePage() {
         </div>
       )}
 
+      {/* HP: hasil dalam kalimat lengkap di bawah judul */}
       {kecamatanRute.length > 0 && (
-        <button
-          type="button"
-          className="route-jump"
-          onClick={() => document.querySelector('.route-side')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-        >
-          <span>Lihat yang perlu diwaspadai</span>
-          <span aria-hidden="true">↓</span>
-        </button>
+        <div className="route-ringkas">
+          <div className="route-risk-switch" role="group" aria-label="Pilih jenis bencana">
+            <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>Banjir</button>
+            <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>
+          </div>
+          <p>
+            {jumlahTinggi + jumlahSedang > 0 ? (
+              <>
+                Rute ini melewati{' '}
+                {jumlahTinggi > 0 && <b className="tinggi">{jumlahTinggi} kecamatan rawan {jenis === 'longsor' ? 'longsor' : 'banjir'} tinggi</b>}
+                {jumlahTinggi > 0 && jumlahSedang > 0 && ' dan '}
+                {jumlahSedang > 0 && (jumlahTinggi > 0
+                  ? `${jumlahSedang} sedang`
+                  : <b className="sedang">{jumlahSedang} kecamatan rawan {jenis === 'longsor' ? 'longsor' : 'banjir'} sedang</b>)}
+                .
+              </>
+            ) : (
+              `Rute ini tidak melewati kecamatan rawan ${jenis === 'longsor' ? 'longsor' : 'banjir'} tinggi atau sedang.`
+            )}
+            {peringatanMusim && ` Saat musim hujan, risiko ${jenis === 'longsor' ? 'tanah longsor' : 'banjir'} meningkat.`}
+          </p>
+          <button
+            type="button"
+            className="route-ringkas-link"
+            onClick={() => document.querySelector('.route-side')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            Lihat daftar kecamatan
+          </button>
+        </div>
       )}
 
       <section className="route-page-content">
