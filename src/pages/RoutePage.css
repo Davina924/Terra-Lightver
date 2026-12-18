@@ -149,3 +149,34 @@
 @media (max-width: 850px) {
   .route-detail-tutup { position: static; }
 }
+
+.route-ringkas { display: none; }
+
+/* HP: polos. Judul, satu baris hasil, tombol, lalu peta */
+@media (max-width: 850px) {
+  .route-page:not(.route-empty) { display: flex; flex-direction: column; }
+  .route-page-header { display: contents; }
+  .route-back { align-self: flex-start; margin-bottom: 12px; }
+  .route-page-header .route-kicker { display: none; }
+  .route-season-banner, .route-jump { display: none; }
+  .route-ringkas { display: block; margin: 6px 0 14px; color: #334155; font-size: 14px; line-height: 1.55; }
+  .route-ringkas p { margin: 0; }
+  .route-ringkas b { font-weight: 800; }
+  .route-ringkas b.tinggi { color: #b91c1c; }
+  .route-ringkas b.sedang { color: #92400e; }
+  .route-ringkas .route-ringkas-link { margin-top: 4px; padding: 4px 0; border: 0; background: transparent; color: #0f766e; font: inherit; font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .route-header-actions, .route-edit { order: 1; }
+  .route-header-actions { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+  .route-header-actions > * { justify-content: center; text-align: center; }
+  .route-page-content { order: 2; }
+}
+
+/* HP: pilihan bencana di atas kalimat hasil, tidak diulang di rekap */
+@media (max-width: 850px) {
+  .route-ringkas .route-risk-switch { display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0 10px; }
+  .route-panel-head .route-risk-switch { display: none; }
+}
+
+/* Warna sama dengan halaman cek wilayah: Banjir biru, Longsor coklat */
+.route-risk-switch button:first-child.active { background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%); }
+.route-risk-switch button:last-child.active { background: linear-gradient(135deg, #7c3f1d 0%, #b45309 100%); }
