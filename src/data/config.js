@@ -20,7 +20,7 @@ export const PAKAI_DATA_CONTOH = {
 // Ubah setiap kali CSV diganti. null = belum dipastikan.
 export const TANGGAL_PEMBARUAN = {
   banjir: null,
-  longsor: '14 Desember 2026',
+  longsor: '16 Desember 2026',
 };
 
 // Warna kelas kerawanan (hijau-kuning-merah, mudah dipahami awam)

@@ -8,11 +8,12 @@ const KELAS = [
   { kelas: 'tinggi', label: 'Tinggi', rentang: 'di atas 0,666', arti: 'Kemungkinan banjir tinggi berdasarkan kondisi wilayah dan riwayat kejadian di wilayah yang serupa.' },
 ];
 
-// Kelas longsor dibagi menurut urutan skor (tiga kelompok sama banyak), bukan ambang tetap seperti banjir
+// Kelas longsor dibagi dengan Natural Breaks (Jenks): batasnya mengikuti pengelompokan alami skor model,
+// jadi jumlah kecamatan tiap kelas tidak sama. Persentase kecamatan longsor dari validasi_tingkat.csv (Jenks, semua kecamatan).
 const KELAS_LONGSOR = [
-  { kelas: 'rendah', label: 'Rendah', rentang: 'sampai 0,136', arti: 'Termasuk sepertiga kecamatan dengan skor terendah. Longsor tetap bisa terjadi.' },
-  { kelas: 'sedang', label: 'Sedang', rentang: 'di atas 0,136 sampai 0,301', arti: 'Termasuk sepertiga kecamatan dengan skor menengah.' },
-  { kelas: 'tinggi', label: 'Tinggi', rentang: 'di atas 0,301', arti: 'Termasuk sepertiga kecamatan dengan skor tertinggi.' },
+  { kelas: 'rendah', label: 'Rendah', rentang: 'sampai 0,285', arti: 'Kelompok skor terendah, mencakup 65% kecamatan. Longsor tetap bisa terjadi: sekitar 27% kecamatan yang pernah longsor masuk kelas ini.' },
+  { kelas: 'sedang', label: 'Sedang', rentang: 'di atas 0,285 sampai 0,602', arti: 'Kelompok skor menengah, mencakup 19% kecamatan. Sekitar 27% kecamatan yang pernah longsor masuk kelas ini.' },
+  { kelas: 'tinggi', label: 'Tinggi', rentang: 'di atas 0,602', arti: 'Kelompok skor tertinggi, mencakup 16% kecamatan. Sekitar 47% kecamatan yang pernah longsor masuk kelas ini.' },
 ];
 
 export default function MetodologiPage() {
@@ -62,7 +63,7 @@ export default function MetodologiPage() {
           <li><h3>Menyiapkan data latih dan data uji</h3><p>Semua kecamatan yang pernah longsor dipasangkan dengan kecamatan tanpa catatan longsor yang dipilih acak, dengan perbandingan 1:2. Sebanyak 80% dipakai untuk melatih model dan 20% disimpan untuk pengujian.</p></li>
           <li><h3>Melatih dan mengoptimasi model</h3><p>Model menggabungkan CatBoost dan jaringan saraf (MLP) dengan teknik <em>stacking ensemble</em>. Pengaturannya dioptimasi dengan <em>Variable Neighborhood Search</em> (VNS).</p></li>
           <li><h3>Menguji ketepatan model</h3><p>Pada 1.027 kecamatan data uji, nilai ROC-AUC model adalah 0,837. Model mengenali sekitar 63 dari setiap 100 kecamatan yang pernah longsor, sehingga masih ada yang terlewat.</p></li>
-          <li><h3>Menentukan kelas kerawanan</h3><p>Seluruh kecamatan diurutkan menurut skor model, lalu dibagi menjadi tiga kelompok yang jumlahnya hampir sama.</p></li>
+          <li><h3>Menentukan kelas kerawanan</h3><p>Seluruh 7.282 kecamatan diberi skor oleh model. Kecamatan yang dipakai melatih model dinilai ulang dengan validasi silang agar tidak sekadar dihafal. Skor lalu dibagi menjadi tiga kelas dengan metode <em>Natural Breaks (Jenks)</em>, yaitu mencari batas yang membuat skor dalam satu kelas semirip mungkin dan antar kelas sejauh mungkin.</p></li>
           <li><h3>Menjelaskan faktor yang berpengaruh</h3><p>Tiga faktor yang paling menaikkan skor kecamatan dihitung dengan analisis SHAP. Faktor yang sulit dipahami sebagai pemicu longsor, misalnya lereng landai, tidak ditampilkan.</p></li>
         </ol>
       </section>
@@ -78,7 +79,7 @@ export default function MetodologiPage() {
             </tr>
           ))}</tbody>
         </table>
-        <p className="info-note">Kelas longsor bersifat relatif, yaitu membandingkan satu kecamatan dengan kecamatan lain. Skor bukan peluang pasti terjadinya longsor. Faktor yang ditampilkan menjelaskan pola yang dipelajari model, bukan bukti sebab-akibat.</p>
+        <p className="info-note">Batas kelas mengikuti pengelompokan alami skor, sehingga jumlah kecamatan tiap kelas tidak sama. Skor bukan peluang pasti terjadinya longsor. Faktor yang ditampilkan menjelaskan pola yang dipelajari model, bukan bukti sebab-akibat.</p>
         <p className="info-note">Data hasil klasifikasi tanah longsor diperbarui: {TANGGAL_PEMBARUAN.longsor ?? 'belum dicantumkan'}.</p>
       </section>
 
