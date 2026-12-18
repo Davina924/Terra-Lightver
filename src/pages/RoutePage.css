@@ -124,3 +124,19 @@
 /* Panel samping tetap bisa di-scroll, tanpa batang scroll yang terlihat */
 .route-side { scrollbar-width: none; }
 .route-side::-webkit-scrollbar { display: none; }
+
+.route-edit-date { grid-template-columns: minmax(0, 1fr); }
+.route-edit-date input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; height: 46px; text-align: left; }
+.route-edit-date input::-webkit-date-and-time-value { text-align: left; }
+
+/* Tombol loncat ke peringatan, hanya di layar sempit */
+.route-jump { display: none; }
+
+@media (max-width: 850px) {
+  .route-back { justify-self: start; padding: 7px 12px; }
+  .route-page-header { gap: 8px; margin-bottom: 10px; }
+  .route-season-banner { padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+  .route-jump { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 12px 14px; border: 0; border-radius: 12px; background: #991b1b; color: #fff; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .route-page-map .risk-map { height: 360px; }
+  .route-side { scroll-margin-top: 90px; }
+}

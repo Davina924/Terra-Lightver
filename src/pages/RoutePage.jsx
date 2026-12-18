@@ -186,6 +186,17 @@ export default function RoutePage() {
         </div>
       )}
 
+      {kecamatanRute.length > 0 && (
+        <button
+          type="button"
+          className="route-jump"
+          onClick={() => document.querySelector('.route-side')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        >
+          <span>Lihat yang perlu diwaspadai</span>
+          <span aria-hidden="true">↓</span>
+        </button>
+      )}
+
       <section className="route-page-content">
         <div className="route-page-map">
           <div className="route-map-tools">
