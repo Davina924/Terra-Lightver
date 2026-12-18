@@ -1,6 +1,6 @@
 function titikDalamPolygon([lng, lat], polygon) {
   let diDalam = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i += 1) {
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
     const [xi, yi] = polygon[i];
     const [xj, yj] = polygon[j];
     const memotong = ((yi > lat) !== (yj > lat))
@@ -10,68 +10,12 @@ function titikDalamPolygon([lng, lat], polygon) {
   return diDalam;
 }
 
-function titikDalamFitur(titik, feature) {
-  const { type, coordinates } = feature.geometry ?? {};
-  if (type === 'Polygon') return coordinates.some((ring) => titikDalamPolygon(titik, ring));
-  if (type === 'MultiPolygon') {
-    return coordinates.some((polygon) => polygon.some((ring) => titikDalamPolygon(titik, ring)));
-  }
-  return false;
-}
-
-function orientasi([ax, ay], [bx, by], [cx, cy]) {
-  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-}
-
-function beradaDiSegmen(a, b, titik) {
-  return titik[0] >= Math.min(a[0], b[0]) - 1e-10
-    && titik[0] <= Math.max(a[0], b[0]) + 1e-10
-    && titik[1] >= Math.min(a[1], b[1]) - 1e-10
-    && titik[1] <= Math.max(a[1], b[1]) + 1e-10;
-}
-
-function segmenBeririsan(a, b, c, d) {
-  const abC = orientasi(a, b, c);
-  const abD = orientasi(a, b, d);
-  const cdA = orientasi(c, d, a);
-  const cdB = orientasi(c, d, b);
-
-  if (((abC > 0 && abD < 0) || (abC < 0 && abD > 0))
-    && ((cdA > 0 && cdB < 0) || (cdA < 0 && cdB > 0))) return true;
-
-  return (Math.abs(abC) < 1e-10 && beradaDiSegmen(a, b, c))
-    || (Math.abs(abD) < 1e-10 && beradaDiSegmen(a, b, d))
-    || (Math.abs(cdA) < 1e-10 && beradaDiSegmen(c, d, a))
-    || (Math.abs(cdB) < 1e-10 && beradaDiSegmen(c, d, b));
-}
-
-function ringBeririsanDenganRute(rute, ring) {
-  for (let index = 1; index < rute.length; index += 1) {
-    const awal = rute[index - 1];
-    const akhir = rute[index];
-    for (let ringIndex = 1; ringIndex < ring.length; ringIndex += 1) {
-      if (segmenBeririsan(awal, akhir, ring[ringIndex - 1], ring[ringIndex])) return true;
-    }
-  }
-  return false;
-}
-
-function fiturBeririsanDenganRute(rute, feature) {
-  const geometry = feature.geometry ?? {};
-  if (geometry.type === 'Polygon') {
-    return geometry.coordinates.some((ring) => ringBeririsanDenganRute(rute, ring));
-  }
-  if (geometry.type === 'MultiPolygon') {
-    return geometry.coordinates.some((polygon) => (
-      polygon.some((ring) => ringBeririsanDenganRute(rute, ring))
-    ));
-  }
-  return false;
-}
-
-function ambilKoordinatRing(geometry) {
-  if (geometry.type === 'Polygon') return geometry.coordinates.flat();
-  if (geometry.type === 'MultiPolygon') return geometry.coordinates.flat(2);
+// Semua poligon di dalam geometri, termasuk yang terbungkus GeometryCollection
+function daftarPoligon(geometry) {
+  if (!geometry) return [];
+  if (geometry.type === 'Polygon') return [geometry.coordinates];
+  if (geometry.type === 'MultiPolygon') return geometry.coordinates;
+  if (geometry.type === 'GeometryCollection') return geometry.geometries.flatMap(daftarPoligon);
   return [];
 }
 
@@ -86,15 +30,14 @@ function buatBbox(coordinates) {
   });
 }
 
-function bboxBeririsan(a, b) {
-  return a.minLng <= b.maxLng && a.maxLng >= b.minLng
-    && a.minLat <= b.maxLat && a.maxLat >= b.minLat;
+function dalamBbox([lng, lat], bbox) {
+  return lng >= bbox.minLng && lng <= bbox.maxLng && lat >= bbox.minLat && lat <= bbox.maxLat;
 }
 
 function titikRuteBerjarak(coordinates) {
   if (coordinates.length < 2) return coordinates;
   const hasil = [coordinates[0]];
-  const jarakMaksimumDerajat = 0.005;
+  const jarakMaksimumDerajat = 0.002; // sekitar 220 meter
 
   for (let index = 1; index < coordinates.length; index += 1) {
     const sebelumnya = coordinates[index - 1];
@@ -115,27 +58,39 @@ function titikRuteBerjarak(coordinates) {
   return hasil;
 }
 
+// Rute ditelusuri titik demi titik, jadi hasilnya berurutan dari asal ke tujuan.
+// Hanya kecamatan yang kotak batasnya memuat titik itu yang diperiksa, sehingga rute jauh tetap cepat.
 export function cariKecamatanRute(route, features, kerawanan) {
   const coordinates = route?.geometry?.coordinates ?? [];
   if (coordinates.length === 0 || !features?.length) return [];
 
-  const titikRute = titikRuteBerjarak(coordinates);
   const bboxRute = buatBbox(coordinates);
-  const ditemukan = new Map();
-  features.forEach((feature) => {
+  const kandidat = features.flatMap((feature) => {
     const kode = feature.properties?.kode_kec;
-    if (!kode) return;
-    const bboxKecamatan = buatBbox(ambilKoordinatRing(feature.geometry ?? {}));
-    if (!bboxBeririsan(bboxRute, bboxKecamatan)) return;
-    const tersentuh = titikRute.some((titik) => titikDalamFitur(titik, feature))
-      || fiturBeririsanDenganRute(coordinates, feature);
-    if (!tersentuh) return;
-    const titikLabel = titikRute.find((titik) => titikDalamFitur(titik, feature)) ?? coordinates[0];
-    ditemukan.set(kode, {
-      kode,
-      nama: String(feature.properties.nama ?? '').toLowerCase().replace(/(^|\s)\S/g, (h) => h.toUpperCase()),
-      data: kerawanan?.get(kode),
-      titik: [titikLabel[1], titikLabel[0]],
+    if (!kode) return [];
+    const poligon = daftarPoligon(feature.geometry);
+    if (poligon.length === 0) return [];
+    const bbox = buatBbox(poligon.flat(2));
+    const jauh = bbox.minLng > bboxRute.maxLng || bbox.maxLng < bboxRute.minLng
+      || bbox.minLat > bboxRute.maxLat || bbox.maxLat < bboxRute.minLat;
+    return jauh ? [] : [{ kode, feature, poligon, bbox }];
+  });
+  const memuat = (titik, k) => dalamBbox(titik, k.bbox)
+    && k.poligon.some((rings) => rings.some((ring) => titikDalamPolygon(titik, ring)));
+
+  const ditemukan = new Map();
+  let terakhir = null;
+  titikRuteBerjarak(coordinates).forEach((titik) => {
+    if (terakhir && memuat(titik, terakhir)) return;
+    const cocok = kandidat.find((k) => memuat(titik, k));
+    if (!cocok) return;
+    terakhir = cocok;
+    if (ditemukan.has(cocok.kode)) return;
+    ditemukan.set(cocok.kode, {
+      kode: cocok.kode,
+      nama: String(cocok.feature.properties.nama ?? '').toLowerCase().replace(/(^|\s)\S/g, (h) => h.toUpperCase()),
+      data: kerawanan?.get(cocok.kode),
+      titik: [titik[1], titik[0]],
     });
   });
   return [...ditemukan.values()];

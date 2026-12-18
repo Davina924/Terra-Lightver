@@ -1,6 +1,6 @@
 .route-page {
   min-height: 100%;
-  padding: 28px 32px 44px;
+  padding: 18px 32px 24px;
   background: #f7faf9;
   color: #0f172a;
 }
@@ -10,8 +10,8 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 22px;
-  max-width: 1400px;
-  margin: 0 auto 22px;
+  max-width: 1600px;
+  margin: 0 auto 14px;
 }
 
 .route-back,
@@ -45,38 +45,54 @@
 .route-kicker { margin: 0 0 5px; color: #0f766e; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .route-page h1 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 2rem); }
 .route-page h1 span { color: #0f766e; }
-.route-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; max-width: 1400px; margin: 0 auto; }
-.route-page-map .risk-map { height: min(70vh, 650px); margin: 0; }
-.route-page-summary { align-self: start; padding: 20px; border: 1px solid #dbe5e2; border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(15, 23, 42, .06); }
-.route-metric { display: grid; gap: 3px; padding: 14px 0; border-bottom: 1px solid #e2e8f0; }
-.route-metric strong { color: #0f766e; font-size: 1.35rem; }
+.route-page-content { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "peta samping" "saran samping"; gap: 12px 16px; max-width: 1600px; height: calc(100vh - 250px); min-height: 520px; margin: 0 auto; }
+.route-page-map { grid-area: peta; position: relative; min-height: 0; }
+.route-page-map .risk-map { height: 100%; margin: 0; }
+.route-tips { grid-area: saran; }
+.route-side { grid-area: samping; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+.route-side > * { flex-shrink: 0; }
+/* tombol detail selalu menempel di dasar panel selama daftarnya tertutup */
+.route-detail-tutup { position: sticky; bottom: 0; border: 1px solid #99d5cc; }
+.route-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 14px; gap: 10px; border-radius: 16px; background: #fff; }
+.route-panel { padding: 12px 16px; border-radius: 16px; background: #fff; }
+.route-panel h2 { margin: 0; font-size: 14px; }
+.route-panel .route-summary-note { margin: 6px 0; }
+.route-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.route-subtitle { margin: 10px 0 4px; font-size: 13px; }
+.route-danger-item { display: grid; gap: 1px; margin-top: 5px; padding: 6px 12px; border-radius: 10px; background: #fef2f2; font-size: 13px; }
+.route-danger-item strong { color: #991b1b; }
+.route-danger-item span { color: #64748b; font-size: 11px; }
+.route-detail-toggle { display: flex; width: 100%; justify-content: space-between; padding: 0; border: 0; background: transparent; color: #0f766e; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.route-map-tools { display: none; }
+.route-metric { display: grid; gap: 2px; align-content: start; }
+.route-metric strong { color: #0f766e; font-size: 1rem; }
 .route-metric span, .route-summary-note { color: #64748b; font-size: 12px; line-height: 1.5; }
-.route-risk-switch { display: flex; gap: 6px; margin: 18px 0 12px; padding: 4px; border-radius: 10px; background: #f1f5f9; }
-.route-risk-switch button { flex: 1; padding: 8px; border: 0; border-radius: 7px; background: transparent; color: #64748b; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.route-risk-switch { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #f1f5f9; }
+.route-risk-switch button { padding: 8px 20px; border: 0; border-radius: 7px; background: transparent; color: #64748b; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
 .route-risk-switch button.active { background: #0f766e; color: #fff; }
 .route-sample-note { color: #b45309; font-size: 11px; font-weight: 700; line-height: 1.5; }
-.route-district-list { display: grid; gap: 8px; margin-top: 18px; }
-.route-district-list > strong { font-size: 12px; }
-.route-risk-counts { display: flex; flex-wrap: wrap; gap: 5px; }
-.route-risk-count { padding: 4px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+.route-risk-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+.route-risk-count { display: grid; justify-items: center; padding: 8px; border-radius: 12px; text-transform: capitalize; font-size: 12px; font-weight: 800; }
+.route-risk-count strong { font-size: 24px; line-height: 1.2; }
 .route-risk-count-tinggi { background: #fee2e2; color: #b91c1c; }
 .route-risk-count-sedang { background: #fef3c7; color: #92400e; }
 .route-risk-count-rendah { background: #dcfce7; color: #166534; }
-.route-district-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-top: 1px solid #e2e8f0; }
-.route-district-item > span { display: grid; width: 21px; height: 21px; flex: 0 0 21px; place-items: center; border-radius: 50%; background: #ccfbf1; color: #0f766e; font-size: 10px; font-weight: 800; }
+.route-district-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+.route-district-item { display: flex; align-items: flex-start; gap: 8px; padding: 10px 0; border-top: 1px solid #e2e8f0; }
+.route-district-item > span { display: grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; border-radius: 50%; background: #ccfbf1; color: #0f766e; font-size: 10px; font-weight: 800; }
 .route-district-item strong, .route-district-item small { display: block; }
-.route-district-item strong { font-size: 12px; }
-.route-district-item small { margin-top: 2px; color: #64748b; font-size: 10px; }
-.route-district-item small.route-district-factors { color: #334155; font-weight: 600; }
-.route-season-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 1400px; margin: 0 auto 18px; padding: 12px 16px; border: 1px solid #fcd34d; border-radius: 14px; background: #fffbeb; color: #92400e; font-size: 13px; line-height: 1.5; }
+.route-district-item strong { font-size: 13px; }
+.route-district-item small { margin-top: 2px; font-size: 11px; }
+.route-district-item small.route-district-class { color: #64748b; font-weight: 700; }
+.route-district-item small.route-district-class-tinggi { color: #b91c1c; }
+.route-district-item small.route-district-class-sedang { color: #92400e; }
+.route-district-item small.route-district-class-rendah { color: #166534; }
+.route-district-item small.route-district-factors { color: #334155; }
+.route-season-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 1600px; margin: 0 auto 12px; padding: 12px 16px; box-sizing: border-box; border-radius: 14px; background: #fffbeb; color: #92400e; font-size: 13px; line-height: 1.5; }
 .route-season-banner strong { padding: 3px 9px; border-radius: 999px; background: #fde68a; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
-.route-season-banner-tinggi { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+.route-season-banner-tinggi { background: #fef2f2; color: #991b1b; }
 .route-season-banner-tinggi strong { background: #fecaca; }
-.route-season-tag { margin: 14px 0 0; padding: 6px 10px; border-radius: 8px; background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 800; }
-.route-season-tag-hujan { background: #e0f2fe; color: #075985; }
-.route-recommendation { margin-top: 14px; padding: 12px; border-radius: 12px; background: #f0fdfa; }
-.route-recommendation strong { color: #0f766e; font-size: 12px; }
-.route-recommendation ul { display: grid; gap: 6px; margin: 8px 0 0; padding-left: 16px; color: #334155; font-size: 11.5px; line-height: 1.5; }
+.route-recommendation ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 28px; margin: 8px 0 0; padding-left: 18px; color: #334155; font-size: 12px; line-height: 1.55; }
 .route-empty { display: grid; place-items: center; }
 
 @media (max-width: 850px) {
@@ -84,6 +100,27 @@
   .route-page-header { grid-template-columns: 1fr; gap: 12px; }
   .route-header-actions { justify-self: start; }
   .route-edit-fields { grid-template-columns: 1fr; }
-  .route-page-grid { grid-template-columns: 1fr; }
+  .route-page-content { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "peta" "samping" "saran"; height: auto; }
+  .route-side { overflow: visible; }
   .route-page-map .risk-map { height: 520px; }
 }
+
+/* Peta layar penuh (khusus desktop) */
+@media (min-width: 1025px) {
+  body.rute-penuh-aktif { overflow: hidden; }
+  .route-map-tools { display: flex; gap: 8px; position: absolute; top: 14px; right: 56px; z-index: 1100; }
+  .route-map-tools button { padding: 8px 14px; border: 1px solid rgba(148, 163, 184, .4); border-radius: 999px; background: #fff; box-shadow: 0 6px 16px rgba(15, 23, 42, .12); color: #1f2937; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .rute-penuh .route-page-map { position: fixed; inset: 0; z-index: 1300; }
+  .rute-penuh .route-page-map .risk-map { border: 0; border-radius: 0; }
+  .rute-penuh .route-map-tools { right: auto; left: 14px; }
+  .rute-penuh .route-side { position: fixed; top: 14px; right: 14px; z-index: 1310; width: 380px; max-height: calc(100vh - 28px); }
+  .rute-penuh .route-tips { position: fixed; left: 14px; right: 408px; bottom: 22px; z-index: 1310; box-shadow: 0 16px 34px rgba(15, 23, 42, .18); }
+  .rute-penuh:not(.panel-sembunyi) .leaflet-right { right: 402px; }
+  .rute-penuh:not(.panel-sembunyi) .risk-map-legend { top: 62px; bottom: auto; right: auto; left: 14px; }
+  .rute-penuh.panel-sembunyi .route-side,
+  .rute-penuh.panel-sembunyi .route-tips { display: none; }
+}
+
+/* Panel samping tetap bisa di-scroll, tanpa batang scroll yang terlihat */
+.route-side { scrollbar-width: none; }
+.route-side::-webkit-scrollbar { display: none; }

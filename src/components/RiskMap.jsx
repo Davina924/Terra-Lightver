@@ -30,6 +30,10 @@ const IKON_LOKASI = L.icon({
 const RUANG_BIASA = { padding: [24, 24] };
 const RUANG_BERPANEL = { paddingTopLeft: [330, 40], paddingBottomRight: [360, 230] };
 
+// Layar penuh halaman rute: hanya ada panel di kanan
+const RUANG_RUTE = { padding: [36, 36] };
+const RUANG_RUTE_BERPANEL = { paddingTopLeft: [40, 70], paddingBottomRight: [420, 170] };
+
 function fokuskanPeta(map, fiturFokus, ruang = RUANG_BIASA) {
   if (fiturFokus.length > 0) {
     const bounds = L.geoJSON({ type: 'FeatureCollection', features: fiturFokus }).getBounds();
@@ -50,14 +54,15 @@ function namaRapi(teks) {
   return String(teks ?? '').toLowerCase().replace(/(^|\s)\S/g, (h) => h.toUpperCase());
 }
 
-function FokuskanRute({ route, layarPenuh }) {
+function FokuskanRute({ route, layarPenuh, ruang }) {
   const map = useMap();
 
   useEffect(() => {
     if (!route?.geometry?.coordinates?.length) return;
+    map.invalidateSize();
     const bounds = L.geoJSON(route.geometry).getBounds();
-    if (bounds.isValid()) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
-  }, [map, route, layarPenuh]);
+    if (bounds.isValid()) map.fitBounds(bounds, { ...ruang, maxZoom: 13 });
+  }, [map, route, layarPenuh, ruang]);
 
   return null;
 }
@@ -202,7 +207,7 @@ export default function RiskMap({
       >
         <ZoomControl position="topright" />
         <TombolPusatkanPeta fiturFokus={fiturFokus} ruang={ruang} />
-        <FokuskanRute route={rute} layarPenuh={layarPenuh} />
+        <FokuskanRute route={rute} layarPenuh={layarPenuh} ruang={adaPanel ? RUANG_RUTE_BERPANEL : RUANG_RUTE} />
 
         {/* Lapisan 1 (paling bawah): peta jalan */}
         <TileLayer

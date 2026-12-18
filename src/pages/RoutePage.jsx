@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import RiskMap from '../components/RiskMap.jsx';
 import EditPerjalanan from '../components/EditPerjalanan.jsx';
-import { loadKerawanan, loadGeoProvinsi } from '../data/loadDatasets.js';
+import { loadKerawanan, loadGeoProvinsi, loadLocations, kodeTanpaTitik } from '../data/loadDatasets.js';
 import { PAKAI_DATA_CONTOH } from '../data/config.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
 import './RoutePage.css';
@@ -20,10 +20,10 @@ function buatRekomendasi({ jenis, hujan, jumlahTinggi, jumlahSedang }) {
     tips.push('Pertimbangkan untuk berangkat pagi hari dan hindari perjalanan malam hari saat musim hujan di wilayah dengan kerawanan tinggi.');
   }
   if (jenis === 'longsor' && jumlahTinggi + jumlahSedang > 0) {
-    tips.push('Waspadai retakan tanah, pohon miring, atau material jatuh di tebing sepanjang jalan; jangan berhenti di bawah lereng curam.');
+    tips.push('Waspadai retakan tanah, pohon miring, atau material jatuh di tebing sepanjang jalan. Jangan berhenti di bawah lereng curam.');
   }
   if (jenis === 'banjir' && jumlahTinggi + jumlahSedang > 0) {
-    tips.push('Jangan menerobos genangan yang kedalamannya tidak diketahui; siapkan rute alternatif bila jalan utama tergenang.');
+    tips.push('Jangan menerobos genangan yang kedalamannya tidak diketahui. Siapkan rute alternatif bila jalan utama tergenang.');
   }
   if (hujan) {
     tips.push('Pantau prakiraan cuaca BMKG sebelum berangkat dan tunda perjalanan bila ada peringatan hujan lebat.');
@@ -43,12 +43,40 @@ export default function RoutePage() {
   const [kerawanan, setKerawanan] = useState({});
   const [dataError, setDataError] = useState('');
   const [sedangUbah, setSedangUbah] = useState(false);
+  const [detailTerbuka, setDetailTerbuka] = useState(false);
+  const [layarPenuh, setLayarPenuh] = useState(false);
+  const [panelTampil, setPanelTampil] = useState(true);
+  const [wilayah, setWilayah] = useState(new Map());   // kode kecamatan → nama kabupaten/kota
+
+  useEffect(() => {
+    let aktif = true;
+    loadLocations().then((data) => {
+      if (!aktif) return;
+      setWilayah(new Map(data.flatMap((prov) => prov.kabupaten.flatMap((kab) => (
+        kab.kecamatan.map((kec) => [kodeTanpaTitik(kec.kode), kab.name])
+      )))));
+    }).catch(() => {});
+    return () => { aktif = false; };
+  }, []);
+
+  // Mode peta layar penuh (desktop): kunci scroll dan keluar dengan tombol Esc
+  useEffect(() => {
+    if (!layarPenuh) return undefined;
+    const tekan = (event) => { if (event.key === 'Escape') setLayarPenuh(false); };
+    window.scrollTo(0, 0);
+    document.body.classList.add('rute-penuh-aktif');
+    window.addEventListener('keydown', tekan);
+    return () => {
+      document.body.classList.remove('rute-penuh-aktif');
+      window.removeEventListener('keydown', tekan);
+    };
+  }, [layarPenuh]);
 
   useEffect(() => {
     if (!route) return undefined;
     let aktif = true;
     Promise.all([
-      loadGeoProvinsi(['11', '12', '13', '14', '15', '16', '17', '18', '19', '21', '31', '32', '33', '34', '35', '36', '51', '52', '53', '61', '62', '63', '64', '65', '71', '72', '73', '74', '75', '76', '81', '82', '91', '92', '93', '94']),
+      loadGeoProvinsi(['11', '12', '13', '14', '15', '16', '17', '18', '19', '21', '31', '32', '33', '34', '35', '36', '51', '52', '53', '61', '62', '63', '64', '65', '71', '72', '73', '74', '75', '76', '81', '82', '91', '92', '93', '94', '95', '96']),
       loadKerawanan('banjir'),
     ]).then(([boundaries, flood]) => {
       if (!aktif) return;
@@ -94,6 +122,12 @@ export default function RoutePage() {
   const rekomendasi = buatRekomendasi({
     jenis, hujan, jumlahTinggi, jumlahSedang,
   });
+  const jumlahKelas = (kelas) => kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === kelas).length;
+  // Sorotan: kecamatan berkerawanan tinggi dengan skor model paling besar
+  const palingRawan = kecamatanRute
+    .filter((kecamatan) => kecamatan.data?.kelas === 'tinggi')
+    .sort((a, b) => b.data.skor - a.data.skor)
+    .slice(0, 3);
   let peringatanMusim = '';
   if (hujan && jumlahTinggi + jumlahSedang > 0) {
     const bagian = [
@@ -101,7 +135,7 @@ export default function RoutePage() {
       jumlahSedang > 0 && `${jumlahSedang} kecamatan kerawanan sedang`,
     ].filter(Boolean).join(' dan ');
     const risiko = jenis === 'longsor' ? 'tanah longsor' : 'banjir';
-    peringatanMusim = `Perjalanan ini melewati ${bagian} pada musim hujan — risiko ${risiko} meningkat.`;
+    peringatanMusim = `Perjalanan ini melewati ${bagian}. Di musim hujan, risiko ${risiko} meningkat.`;
   }
 
   if (!route) {
@@ -114,7 +148,7 @@ export default function RoutePage() {
   }
 
   return (
-    <main className="route-page">
+    <main className={`route-page${layarPenuh ? ' rute-penuh' : ''}${panelTampil ? '' : ' panel-sembunyi'}`}>
       <header className="route-page-header">
         <button type="button" className="route-back" onClick={() => navigate('/')}>← Beranda</button>
         <div>
@@ -152,8 +186,18 @@ export default function RoutePage() {
         </div>
       )}
 
-      <section className="route-page-grid">
+      <section className="route-page-content">
         <div className="route-page-map">
+          <div className="route-map-tools">
+            {layarPenuh && (
+              <button type="button" onClick={() => setPanelTampil((tampil) => !tampil)}>
+                {panelTampil ? 'Sembunyikan panel' : 'Tampilkan panel'}
+              </button>
+            )}
+            <button type="button" onClick={() => { setLayarPenuh((penuh) => !penuh); setPanelTampil(true); }}>
+              {layarPenuh ? '✕ Keluar layar penuh' : '⛶ Layar penuh'}
+            </button>
+          </div>
           <RiskMap
             // RiskMap hanya membaca rute awal sekali, jadi digambar ulang saat rute berubah
             key={`${route.origin.lat},${route.origin.lon},${route.destination.lat},${route.destination.lon}`}
@@ -165,71 +209,111 @@ export default function RoutePage() {
             dataContoh={PAKAI_DATA_CONTOH[jenis]}
             routeOnly
             initialRoute={route}
+            adaPanel={layarPenuh && panelTampil}
+            layarPenuh={layarPenuh}
           />
         </div>
-        <aside className="route-page-summary">
-          <p className="route-kicker">Ringkasan jalur</p>
+
+          <div className="route-panel route-recommendation route-tips">
+            <h2>Rekomendasi perjalanan</h2>
+            <ul>
+              {rekomendasi.map((tip) => <li key={tip}>{tip}</li>)}
+            </ul>
+          </div>
+
+        <aside className="route-side">
+        <div className="route-metrics">
           <div className="route-metric"><strong>{(route.distance / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} km</strong><span>jarak berkendara</span></div>
           <div className="route-metric"><strong>± {Math.round(route.duration / 60)} menit</strong><span>perkiraan waktu</span></div>
           {route.departureDate && (
             <div className="route-metric">
               <strong>{new Date(`${route.departureDate}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</strong>
-              <span>tanggal berangkat</span>
+              <span title={hujan ? 'Oktober sampai April' : 'Mei sampai September'}>{hujan ? 'Musim hujan' : 'Musim kemarau'}</span>
             </div>
           )}
-          {route.departureDate && (
-            <p className={`route-season-tag${hujan ? ' route-season-tag-hujan' : ''}`}>
-              {hujan ? 'Musim hujan (Oktober–April)' : 'Musim kemarau (Mei–September)'}
-            </p>
-          )}
-          <div className="route-recommendation">
-            <strong>Rekomendasi perjalanan</strong>
-            <ul>
-              {rekomendasi.map((tip) => <li key={tip}>{tip}</li>)}
-            </ul>
-          </div>
-          <div className="route-risk-switch" role="group" aria-label="Pilih jenis bencana">
-            <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>Banjir</button>
-            <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>
-          </div>
-          <p className="route-summary-note">Warna kecamatan pada jalur menunjukkan tingkat kerawanan {jenis} berdasarkan data TERRA.</p>
-          {!geoRute && !dataError && <p className="route-summary-note">Memuat kecamatan yang disentuh rute...</p>}
-          {dataError && <p className="route-sample-note" role="alert">{dataError}</p>}
-          {geo && kecamatanRute.length === 0 && (
-            <p className="route-summary-note">
-              Belum menemukan irisan jalur dengan batas kecamatan. Pastikan layer batas sudah selesai dimuat.
-            </p>
-          )}
-          {kecamatanRute.length > 0 && (
-            <div className="route-district-list">
-              <strong>Kecamatan yang dilewati ({kecamatanRute.length})</strong>
-              <div className="route-risk-counts">
-                {['tinggi', 'sedang', 'rendah'].map((kelas) => (
-                  <span key={kelas} className={`route-risk-count route-risk-count-${kelas}`}>
-                    {kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === kelas).length} {kelas}
-                  </span>
-                ))}
+        </div>
+
+          <div className="route-panel">
+            <div className="route-panel-head">
+              <h2>Rekap kerawanan jalur</h2>
+              <div className="route-risk-switch" role="group" aria-label="Pilih jenis bencana">
+                <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>Banjir</button>
+                <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>
               </div>
-              {kecamatanRute.map((kecamatan, index) => (
-                <div className="route-district-item" key={kecamatan.kode}>
-                  <span>{index + 1}</span>
-                  <div>
-                    <strong>{kecamatan.nama}</strong>
-                    <small>Kerawanan {kecamatan.data?.kelas ?? 'belum ada data'}</small>
-                    {jenis === 'longsor' && kecamatan.data?.faktor?.length === 0 && (
-                      <small className="route-district-factors">Tidak ada faktor yang menonjol</small>
-                    )}
-                    {kecamatan.data?.faktor?.length > 0 && (
-                      <small className="route-district-factors">
-                        {kecamatan.data.faktor.slice(0, 2).map((faktor) => faktor.nama).join(', ')}
-                      </small>
-                    )}
-                  </div>
-                </div>
-              ))}
             </div>
-          )}
-          {PAKAI_DATA_CONTOH[jenis] && <p className="route-sample-note">Data kerawanan yang tampil masih data contoh.</p>}
+            {!geoRute && !dataError && <p className="route-summary-note">Memuat kecamatan yang dilewati rute...</p>}
+            {dataError && <p className="route-sample-note" role="alert">{dataError}</p>}
+            {geo && kecamatanRute.length === 0 && (
+              <p className="route-summary-note">Belum menemukan irisan jalur dengan batas kecamatan.</p>
+            )}
+            {kecamatanRute.length > 0 && (
+              <>
+                <p className="route-summary-note">Melewati {kecamatanRute.length} kecamatan</p>
+                <div className="route-risk-counts">
+                  {['tinggi', 'sedang', 'rendah'].map((kelas) => (
+                    <div key={kelas} className={`route-risk-count route-risk-count-${kelas}`}>
+                      <strong>{jumlahKelas(kelas)}</strong>
+                      <span>{kelas}</span>
+                    </div>
+                  ))}
+                </div>
+                <h3 className="route-subtitle">Paling perlu diwaspadai</h3>
+                {palingRawan.length === 0 && (
+                  <p className="route-summary-note">Tidak ada kecamatan berkerawanan tinggi di jalur ini.</p>
+                )}
+                {palingRawan.map((kecamatan) => (
+                  <div className="route-danger-item" key={kecamatan.kode}>
+                    <strong>{[kecamatan.nama, wilayah.get(kecamatan.kode)].filter(Boolean).join(', ')}</strong>
+                    <span>{kecamatan.data.faktor?.slice(0, 2).map((faktor) => faktor.nama).join(', ') || 'Tidak ada faktor yang menonjol'}</span>
+                  </div>
+                ))}
+              </>
+            )}
+            {PAKAI_DATA_CONTOH[jenis] && <p className="route-sample-note">Data kerawanan yang tampil masih data contoh.</p>}
+          </div>
+
+
+        {kecamatanRute.length > 0 && (
+          <div className={`route-panel route-detail${detailTerbuka ? '' : ' route-detail-tutup'}`}>
+            <button
+              type="button"
+              className="route-detail-toggle"
+              aria-expanded={detailTerbuka}
+              onClick={(event) => {
+                const panel = event.currentTarget.parentElement;
+                setDetailTerbuka((buka) => !buka);
+                // setelah daftar terbuka, geser panel supaya daftarnya langsung terlihat
+                if (!detailTerbuka) requestAnimationFrame(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+              }}
+            >
+              <span>{detailTerbuka ? 'Sembunyikan detail' : `Lihat detail ${kecamatanRute.length} kecamatan`}</span>
+              <span aria-hidden="true">{detailTerbuka ? '▲' : '▼'}</span>
+            </button>
+            {detailTerbuka && (
+              <ol className="route-district-list">
+                {kecamatanRute.map((kecamatan, index) => (
+                  <li className="route-district-item" key={kecamatan.kode}>
+                    <span>{index + 1}</span>
+                    <div>
+                      <strong>{kecamatan.nama}</strong>
+                      <small className={`route-district-class route-district-class-${kecamatan.data?.kelas ?? 'kosong'}`}>
+                        Kerawanan {kecamatan.data?.kelas ?? 'belum ada data'}
+                      </small>
+                      {jenis === 'longsor' && kecamatan.data?.faktor?.length === 0 && (
+                        <small className="route-district-factors">Tidak ada faktor yang menonjol</small>
+                      )}
+                      {kecamatan.data?.faktor?.length > 0 && (
+                        <small className="route-district-factors">
+                          {kecamatan.data.faktor.slice(0, 2).map((faktor) => faktor.nama).join(', ')}
+                        </small>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
         </aside>
       </section>
     </main>
