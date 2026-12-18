@@ -26,15 +26,19 @@ const IKON_LOKASI = L.icon({
   shadowSize: [41, 41],
 });
 
-function fokuskanPeta(map, fiturFokus) {
+// Saat layar penuh, wilayah dipusatkan di sela panel yang mengambang.
+const RUANG_BIASA = { padding: [24, 24] };
+const RUANG_BERPANEL = { paddingTopLeft: [330, 40], paddingBottomRight: [360, 230] };
+
+function fokuskanPeta(map, fiturFokus, ruang = RUANG_BIASA) {
   if (fiturFokus.length > 0) {
     const bounds = L.geoJSON({ type: 'FeatureCollection', features: fiturFokus }).getBounds();
     if (bounds.isValid()) {
-      map.flyToBounds(bounds, { padding: [24, 24], maxZoom: 12, duration: 0.8 });
+      map.flyToBounds(bounds, { ...ruang, maxZoom: 12, duration: 0.8 });
       return;
     }
   }
-  map.fitBounds(INDONESIA);
+  map.fitBounds(INDONESIA, ruang);
 }
 
 // Beberapa batas kecamatan menyertakan titik; jangan digambar sebagai pin.
@@ -46,36 +50,37 @@ function namaRapi(teks) {
   return String(teks ?? '').toLowerCase().replace(/(^|\s)\S/g, (h) => h.toUpperCase());
 }
 
-function FokuskanRute({ route }) {
+function FokuskanRute({ route, layarPenuh }) {
   const map = useMap();
 
   useEffect(() => {
     if (!route?.geometry?.coordinates?.length) return;
     const bounds = L.geoJSON(route.geometry).getBounds();
     if (bounds.isValid()) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
-  }, [map, route]);
+  }, [map, route, layarPenuh]);
 
   return null;
 }
 
-function ZoomKeWilayah({ fiturFokus, adaRute }) {
+function ZoomKeWilayah({ fiturFokus, adaRute, ruang, layarPenuh }) {
   const map = useMap();
 
   useEffect(() => {
+    map.invalidateSize(); // ukuran peta berubah saat masuk / keluar layar penuh
     if (adaRute) return;
-    fokuskanPeta(map, fiturFokus);
-  }, [map, fiturFokus, adaRute]);
+    fokuskanPeta(map, fiturFokus, ruang);
+  }, [map, fiturFokus, adaRute, ruang, layarPenuh]);
 
   return null;
 }
 
-function TombolPusatkanPeta({ fiturFokus }) {
+function TombolPusatkanPeta({ fiturFokus, ruang }) {
   const map = useMap();
 
   useEffect(() => {
     let button;
     const control = L.control({ position: 'topright' });
-    const centerMap = () => fokuskanPeta(map, fiturFokus);
+    const centerMap = () => fokuskanPeta(map, fiturFokus, ruang);
 
     control.onAdd = () => {
       const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-center-control');
@@ -94,7 +99,7 @@ function TombolPusatkanPeta({ fiturFokus }) {
     control.addTo(map);
 
     return () => control.remove();
-  }, [map, fiturFokus]);
+  }, [map, fiturFokus, ruang]);
 
   return null;
 }
@@ -110,8 +115,9 @@ function TombolPusatkanPeta({ fiturFokus }) {
  */
 export default function RiskMap({
   jenis, geo, kerawanan, kodeFokus, kodeTerpilih, dataContoh, children,
-  showRoutePlanner = false, routeOnly = false, initialRoute = null,
+  showRoutePlanner = false, routeOnly = false, initialRoute = null, adaPanel = false, layarPenuh = false,
 }) {
+  const ruang = adaPanel ? RUANG_BERPANEL : RUANG_BIASA;
   const [asal, setAsal] = useState('');
   const [tujuan, setTujuan] = useState('');
   const [rute, setRute] = useState(initialRoute);
@@ -195,8 +201,8 @@ export default function RiskMap({
         className="risk-map-canvas"
       >
         <ZoomControl position="topright" />
-        <TombolPusatkanPeta fiturFokus={fiturFokus} />
-        <FokuskanRute route={rute} />
+        <TombolPusatkanPeta fiturFokus={fiturFokus} ruang={ruang} />
+        <FokuskanRute route={rute} layarPenuh={layarPenuh} />
 
         {/* Lapisan 1 (paling bawah): peta jalan */}
         <TileLayer
@@ -238,7 +244,7 @@ export default function RiskMap({
           </>
         )}
 
-        <ZoomKeWilayah fiturFokus={fiturFokus} adaRute={Boolean(rute)} />
+        <ZoomKeWilayah fiturFokus={fiturFokus} adaRute={Boolean(rute)} ruang={ruang} layarPenuh={layarPenuh} />
       </MapContainer>
 
       {children /* kotak info "Fokus Wilayah" ditaruh di atas peta */}
