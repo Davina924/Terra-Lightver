@@ -150,7 +150,7 @@ export default function RoutePage() {
   return (
     <main className={`route-page${layarPenuh ? ' rute-penuh' : ''}${panelTampil ? '' : ' panel-sembunyi'}`}>
       <header className="route-page-header">
-        <button type="button" className="route-back" onClick={() => navigate('/')}>← Beranda</button>
+        <button type="button" className="route-back" onClick={() => navigate('/')}>❮ Kembali</button>
         <div>
           <p className="route-kicker">Analisis perjalanan</p>
           <h1>{route.origin.label.split(',')[0]} <span>→</span> {route.destination.label.split(',')[0]}</h1>

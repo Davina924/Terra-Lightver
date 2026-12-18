@@ -140,3 +140,12 @@
   .route-page-map .risk-map { height: 360px; }
   .route-side { scroll-margin-top: 90px; }
 }
+
+/* Sama dengan tombol Kembali di halaman cek wilayah */
+.route-back { justify-self: start; padding: 8px 14px; border: 1px solid rgba(148, 163, 184, .28); border-radius: 999px; background: #fff; color: #374151; font-size: 13px; font-weight: 700; }
+.route-back:hover { box-shadow: 0 8px 18px rgba(15, 23, 42, .06); }
+.route-back:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+
+@media (max-width: 850px) {
+  .route-detail-tutup { position: static; }
+}
