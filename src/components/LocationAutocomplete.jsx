@@ -8,6 +8,8 @@ export default function LocationAutocomplete({
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  // Kata yang pencariannya kosong atau gagal, untuk ditampilkan sebagai peringatan
+  const [masalah, setMasalah] = useState(null);
   // Label yang baru dipilih tidak perlu dicari ulang (kalau dicari, dropdown muncul lagi)
   const labelTerpilih = useRef(sudahDipilih ? value : null);
 
@@ -18,9 +20,12 @@ export default function LocationAutocomplete({
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        setSuggestions(await cariLokasi(query));
+        const hasil = await cariLokasi(query);
+        setSuggestions(hasil);
+        setMasalah(hasil.length ? null : { query, gagal: false });
       } catch {
         setSuggestions([]);
+        setMasalah({ query, gagal: true });
       } finally {
         setLoading(false);
       }
@@ -30,6 +35,8 @@ export default function LocationAutocomplete({
   }, [value]);
 
   const visibleSuggestions = open && value.trim().length >= 3 ? suggestions : [];
+
+  const peringatan = !loading && masalah?.query === value.trim() ? masalah : null;
 
   const pilih = (suggestion) => {
     labelTerpilih.current = suggestion.label;
@@ -58,6 +65,13 @@ export default function LocationAutocomplete({
         placeholder={placeholder}
         autoComplete="off"
       />
+      {peringatan && (
+        <small className="location-warning" role="alert">
+          {peringatan.gagal
+            ? 'Pencarian lokasi sedang bermasalah. Coba lagi sebentar.'
+            : `"${peringatan.query}" tidak ditemukan di OpenStreetMap. Coba nama lain, nama jalan, atau nama kotanya.`}
+        </small>
+      )}
       {open && (loading || visibleSuggestions.length > 0) && (
         <div className="location-suggestions" role="listbox">
           {loading && <p className="location-suggestions-state">Mencari lokasi...</p>}
