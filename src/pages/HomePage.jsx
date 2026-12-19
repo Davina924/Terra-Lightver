@@ -253,8 +253,9 @@ export default function HomePage() {
                 type="submit"
                 disabled={routeLoading || !isRouteReady}
               >
-                {routeLoading ? 'Mencari rute...' : 'Cek rute dan kerawanan ➔'}
+                {routeLoading ? 'Mencari rute...' : isRouteReady ? 'Cek rute dan kerawanan ➔' : 'Isi lokasi asal, tujuan, dan tanggal untuk melanjutkan'}
               </button>
+              <p className="journey-note">Lokasi dan rute memakai data OpenStreetMap, sehingga dapat berbeda dari Google Maps.</p>
             </form>
           </div>
         )}
