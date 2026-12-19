@@ -20,9 +20,9 @@
 .info-table td:first-child { white-space: nowrap; }
 .info-table th { background: #f3f8f5; color: #17382c; font-weight: 700; }
 .info-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; }
-.info-callout { padding: 18px 20px; border: 1px solid #f2d49b; border-left: 5px solid #e9a31b; border-radius: 10px; background: #fff9ec; }
+.info-callout { padding: 16px 0; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
 .info-callout p { margin: 0; }
-.info-callout-danger { border-color: #f3c0bd; border-left-color: #d64541; background: #fff4f3; }
+.info-callout-danger strong:first-child { color: #b91c1c; }
 .info-note { margin-top: 8px; color: #61756a; font-size: 13px; }
 .info-page a { color: #176b4f; font-weight: 600; }
 @media (max-width: 600px) {
