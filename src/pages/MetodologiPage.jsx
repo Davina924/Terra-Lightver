@@ -3,9 +3,9 @@ import { WARNA_KELAS, TANGGAL_PEMBARUAN } from '../data/config.js';
 import './InfoPage.css';
 
 const KELAS = [
-  { kelas: 'rendah', label: 'Rendah', rentang: '0 sampai 0,333', arti: 'Kemungkinan banjir rendah, tetapi tetap perlu waspada saat hujan ekstrem.' },
-  { kelas: 'sedang', label: 'Sedang', rentang: 'di atas 0,333 sampai 0,666', arti: 'Kemungkinan banjir sedang. Kondisi wilayah tidak cukup jelas mengarah ke rendah atau tinggi.' },
-  { kelas: 'tinggi', label: 'Tinggi', rentang: 'di atas 0,666', arti: 'Kemungkinan banjir tinggi berdasarkan kondisi wilayah dan riwayat kejadian di wilayah yang serupa.' },
+  { kelas: 'rendah', label: 'Rendah', rentang: 'sampai 0,38', arti: 'Kelompok skor terendah, mencakup 18% kecamatan. Banjir tetap bisa terjadi: sekitar 22% kecamatan di kelas ini pernah tercatat banjir.' },
+  { kelas: 'sedang', label: 'Sedang', rentang: 'di atas 0,38 sampai 0,71', arti: 'Kelompok skor menengah, mencakup 22% kecamatan. Sekitar separuh (53%) kecamatan di kelas ini pernah tercatat banjir.' },
+  { kelas: 'tinggi', label: 'Tinggi', rentang: 'di atas 0,71', arti: 'Kelompok skor tertinggi, mencakup 60% kecamatan. Sekitar 86% kecamatan di kelas ini pernah tercatat banjir, dan kelas ini memuat 77% dari seluruh kecamatan yang pernah banjir.' },
 ];
 
 // Kelas longsor dibagi dengan Natural Breaks (Jenks): batasnya mengikuti pengelompokan alami skor model,
@@ -28,22 +28,23 @@ export default function MetodologiPage() {
         </p>
       </section>
 
-      <section className="info-section">
+            <section className="info-section">
         <h2>Banjir: langkah penyusunan</h2>
         <ol className="info-steps">
-          <li><h3>Mengumpulkan riwayat kejadian</h3><p>Data kejadian banjir diambil dari BNPB untuk tahun 2019 sampai 2025 dan dicocokkan dengan batas kecamatan.</p></li>
-          <li><h3>Menghitung kondisi setiap kecamatan</h3><p>Kondisi wilayah dihitung dari citra satelit dan data spasial, meliputi ketinggian, kemiringan, curah hujan, tutupan lahan, jenis tanah, dan jarak ke jalan.</p></li>
-          <li><h3>Melatih model</h3><p>Model menggabungkan beberapa algoritma <em>machine learning</em> dengan teknik <em>stacking ensemble</em>.</p></li>
-          <li><h3>Menguji ketepatan model</h3><p>Model diuji pada kecamatan yang tidak digunakan saat pelatihan untuk mengukur kemampuan membedakan tingkat kerawanan.</p></li>
-          <li><h3>Menentukan kelas kerawanan</h3><p>Nilai peluang model dibagi menjadi tiga kelas dengan ambang rendah, sedang, dan tinggi.</p></li>
-          <li><h3>Menjelaskan faktor yang berpengaruh</h3><p>Pengaruh faktor ditampilkan per kelompok agar lebih mudah dipahami oleh pengguna.</p></li>
+          <li><h3>Mengumpulkan riwayat kejadian</h3><p>Catatan banjir BNPB tahun 2019 sampai 2025 dicocokkan dengan kecamatan. Hanya banjir luapan sungai dan genangan yang dipakai. Dari 7.282 kecamatan, 4.886 (67%) memiliki catatan kejadian.</p></li>
+          <li><h3>Menghitung kondisi setiap kecamatan</h3><p>Kondisi wilayah dihitung dari citra satelit dan data spasial, antara lain ketinggian, kemiringan dan bentuk lereng, curah hujan dan sebarannya sepanjang tahun, tutupan lahan, serta kemampuan tanah menyerap air. Dari 18 kondisi awal, dua yang informasinya tumpang tindih dibuang sehingga tersisa 16.</p></li>
+          <li><h3>Menyiapkan data latih dan data uji</h3><p>Sebanyak 5.097 kecamatan dipakai untuk melatih model dan 2.185 kecamatan disimpan untuk pengujian. Karena kecamatan tanpa catatan banjir lebih sedikit, jumlahnya diseimbangkan dengan teknik SMOTE hanya pada data latih.</p></li>
+          <li><h3>Melatih dan mengoptimasi model</h3><p>Model menggabungkan CatBoost, Extra Trees, jaringan saraf (MLP), dan KNN dengan teknik <em>stacking ensemble</em>, lalu hasilnya disatukan oleh <em>Logistic Regression</em>. Pilihan kondisi wilayah dan pengaturan model dioptimasi bersamaan dengan <em>Particle Swarm Optimization</em> (PSO), yang akhirnya memakai 13 dari 16 kondisi.</p></li>
+          <li><h3>Menguji ketepatan model</h3><p>Pada 2.185 kecamatan data uji, nilai F1-macro model adalah 0,738 dan ROC-AUC 0,819. Artinya, jika diambil satu kecamatan yang pernah banjir dan satu yang tidak, model memberi skor lebih tinggi pada kecamatan yang pernah banjir di sekitar 82 dari 100 pasangan.</p></li>
+          <li><h3>Menentukan kelas kerawanan</h3><p>Seluruh 7.282 kecamatan diberi skor oleh model. Skor dikalibrasi dengan <em>Platt scaling</em> agar mendekati peluang sebenarnya, dan kecamatan yang dipakai melatih model dinilai ulang dengan validasi silang agar tidak sekadar dihafal. Skor lalu dibagi menjadi tiga kelas dengan metode <em>Natural Breaks (Jenks)</em>, yaitu mencari batas yang membuat skor dalam satu kelas semirip mungkin dan antar kelas sejauh mungkin.</p></li>
+          <li><h3>Menjelaskan faktor yang berpengaruh</h3><p>Tiga faktor yang paling menaikkan skor kecamatan dihitung dengan analisis SHAP, lalu dikelompokkan dengan nama yang mudah dipahami, misalnya dataran rendah atau banyak lahan terbangun.</p></li>
         </ol>
       </section>
 
       <section className="info-section">
         <h2>Banjir: arti kelas kerawanan</h2>
         <table className="info-table">
-          <thead><tr><th>Kelas</th><th>Nilai peluang</th><th>Arti</th></tr></thead>
+          <thead><tr><th>Kelas</th><th>Skor model</th><th>Arti</th></tr></thead>
           <tbody>{KELAS.map(({ kelas, label, rentang, arti }) => (
             <tr key={kelas}>
               <td><span className="info-swatch" style={{ background: WARNA_KELAS[kelas] }} aria-hidden="true" />{label}</td>
@@ -51,7 +52,7 @@ export default function MetodologiPage() {
             </tr>
           ))}</tbody>
         </table>
-        <p className="info-note">Kelas kerawanan menggambarkan kemungkinan terjadinya banjir, bukan ketinggian genangan atau besarnya kerugian.</p>
+        <p className="info-note">Batas kelas mengikuti pengelompokan alami skor, sehingga jumlah kecamatan tiap kelas tidak sama. Kelas Tinggi paling banyak karena 67% kecamatan memang pernah tercatat banjir. Kelas kerawanan menggambarkan kemungkinan terjadinya banjir, bukan ketinggian genangan atau besarnya kerugian. Faktor yang ditampilkan menjelaskan pola yang dipelajari model, bukan bukti sebab-akibat.</p>
         <p className="info-note">Data hasil klasifikasi banjir diperbarui: {TANGGAL_PEMBARUAN.banjir ?? 'belum dicantumkan'}.</p>
       </section>
 

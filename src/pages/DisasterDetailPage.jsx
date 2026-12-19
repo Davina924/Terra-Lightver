@@ -215,7 +215,7 @@ export default function DisasterDetailPage() {
   } else if (dataCakupan.length) {
     const hitung = new Map();
     dataCakupan.forEach((d) => {
-      const nama = d.faktor[0]?.nama;
+      const nama = !isLongsor && d.faktor[0]?.kelompok ? d.faktor[0].kelompok : d.faktor[0]?.nama;
       if (nama) hitung.set(nama, (hitung.get(nama) ?? 0) + 1);
     });
     faktorList = [...hitung.entries()]

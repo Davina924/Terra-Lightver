@@ -19,7 +19,7 @@ export const PAKAI_DATA_CONTOH = {
 // Tanggal hasil model di CSV terakhir dibuat (bukan periode kejadian 2019 sampai 2025).
 // Ubah setiap kali CSV diganti. null = belum dipastikan.
 export const TANGGAL_PEMBARUAN = {
-  banjir: null,
+  banjir: '18 Desember 2026',
   longsor: '16 Desember 2026',
 };
 
