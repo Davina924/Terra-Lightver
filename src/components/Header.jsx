@@ -72,7 +72,10 @@ export default function Header() {
         <div className="header-right">
           <div className="header-instansi">
             <img src={flagIndonesia} alt="Bendera Indonesia" className="header-flag" />
-            <span className="instansi-text">Tugas Akhir · Sistem Informasi ITS</span>
+            <span>
+              <small>Tugas Akhir Lab RDIB</small>
+              <strong>Departemen Sistem Informasi ITS</strong>
+            </span>
           </div>
           <div className="header-partner">
             <img src={logoBpbd} alt="Logo BPBD Jawa Timur" />
