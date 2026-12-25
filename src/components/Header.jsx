@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import './Header.css';
-import flagIndonesia from '../assets/Flag_of_Indonesia.png'; 
 import logoBpbd from '../assets/logo_bpbd.png';
 import logoTerra from '../assets/logo_terra.png';
+import logoRDIB from '../assets/logo_rdib.jpeg';
 
 const MENU = [
   { to: '/', label: 'Beranda', end: true },
@@ -71,10 +71,10 @@ export default function Header() {
 
         <div className="header-right">
           <div className="header-instansi">
-            <img src={flagIndonesia} alt="Bendera Indonesia" className="header-flag" />
+            <img src={logoRDIB} alt="Logo Lab RDIB"/>
             <span>
               <small>Tugas Akhir Lab RDIB</small>
-              <strong>Departemen Sistem Informasi ITS</strong>
+              <strong>Sistem Informasi ITS</strong>
             </span>
           </div>
           <div className="header-partner">
