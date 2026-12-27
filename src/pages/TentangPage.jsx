@@ -42,7 +42,8 @@ export default function TentangPage() {
       <section className="info-section">
         <h2>Pengembang</h2>
         <p>
-          TERRA dikembangkan sebagai tugas akhir di Departemen Sistem Informasi, Institut Teknologi Sepuluh Nopember,
+          TERRA dikembangkan sebagai tugas akhir di Laboratorium Rekayasa Data dan Intelegensi Bisnis (RDIB),
+          Departemen Sistem Informasi, Institut Teknologi Sepuluh Nopember,
           dengan pendampingan dari BPBD Provinsi Jawa Timur. TERRA bukan situs resmi BNPB maupun BPBD.
         </p>
         <p className="info-note">
