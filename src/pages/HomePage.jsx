@@ -5,6 +5,7 @@ import SearchModal from '../components/SearchModal.jsx';
 import LocationAutocomplete from '../components/LocationAutocomplete.jsx';
 import { loadLocations } from '../data/loadDatasets.js';
 import { cariKoordinat, ambilRute } from '../data/routing.js';
+import { batasPrakiraan } from '../data/weather.js';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -244,6 +245,11 @@ export default function HomePage() {
                     required
                   />
                 </label>
+                <p className="journey-hint">
+                  {departureDate && departureDate > batasPrakiraan()
+                    ? 'Prakiraan hujan untuk tanggal ini belum tersedia. Rute dan kerawanan tetap bisa dicek.'
+                    : `Prakiraan hujan tersedia sampai ${new Date(`${batasPrakiraan()}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'long' })} (16 hari ke depan).`}
+                </p>
               </div>
               {routeError && <p className="journey-error" role="alert">{routeError}</p>}
               <button

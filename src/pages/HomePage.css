@@ -557,3 +557,5 @@
 }
 
 .journey-note { margin: 8px 0 0; color: #64748b; font-size: 12px; line-height: 1.5; text-align: center; }
+
+.journey-start-card .journey-hint { margin: 0; color: #64748b; font-size: 12px; line-height: 1.5; }

@@ -11,6 +11,11 @@ export function tanggalHariIni() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 }
 
+// Tanggal terjauh yang sudah punya prakiraan
+export function batasPrakiraan() {
+  return geserTanggal(tanggalHariIni(), JANGKAUAN_HARI);
+}
+
 // null = tanggal masih dalam jangkauan; selain itu alasan prakiraan tidak tersedia
 export function alasanTanpaPrakiraan(tanggal) {
   const hariIni = tanggalHariIni();
