@@ -9,6 +9,7 @@ import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import './RiskMap.css';
+import { kategoriHujan } from '../data/weather.js';
 import { WARNA_KELAS, LABEL_KELAS } from '../data/config.js';
 import { cariKoordinat, ambilRute } from '../data/routing.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
@@ -44,6 +45,9 @@ function fokuskanPeta(map, fiturFokus, ruang = RUANG_BIASA) {
   }
   map.fitBounds(INDONESIA, ruang);
 }
+
+// Titik di peta rute: rawan tinggi sekaligus diperkirakan hujan
+const WARNA_WASPADA = '#2563eb';
 
 // Beberapa batas kecamatan menyertakan titik; jangan digambar sebagai pin.
 function titikTersembunyi(_fitur, latlng) {
@@ -117,10 +121,11 @@ function TombolPusatkanPeta({ fiturFokus, ruang }) {
  * - kerawanan   : Map kode_kec (tanpa titik) → { kelas, skor, faktor }
  * - kodeFokus   : Set kode kecamatan yang dipakai untuk zoom (kecamatan / kabupaten terpilih)
  * - kodeTerpilih: kode 1 kecamatan yang diberi garis tebal (boleh null)
+ * - titikWaspada: kecamatan rawan tinggi yang diperkirakan hujan; jika diisi, hanya ini yang diberi titik
  */
 export default function RiskMap({
   jenis, geo, kerawanan, kodeFokus, kodeTerpilih, dataContoh, children,
-  showRoutePlanner = false, routeOnly = false, initialRoute = null, adaPanel = false, layarPenuh = false,
+  showRoutePlanner = false, routeOnly = false, initialRoute = null, adaPanel = false, layarPenuh = false, titikWaspada = null,
 }) {
   const ruang = adaPanel ? RUANG_BERPANEL : RUANG_BIASA;
   const [asal, setAsal] = useState('');
@@ -232,7 +237,20 @@ export default function RiskMap({
             <Marker position={[rute.destination.lat, rute.destination.lon]} icon={IKON_LOKASI}>
               <Popup>Tujuan: {rute.destination.label}</Popup>
             </Marker>
-            {segmenRisiko.map((segmen, index) => (
+            {titikWaspada ? titikWaspada.map((kecamatan) => (
+              <CircleMarker
+                key={`waspada-${kecamatan.kode}`}
+                center={kecamatan.titik}
+                radius={9}
+                pathOptions={{ color: '#fff', weight: 3, fillColor: WARNA_WASPADA, fillOpacity: 1 }}
+              >
+                <Popup>
+                  <strong>{kecamatan.namaLengkap}</strong>
+                  <br />
+                  Rawan {jenis === 'longsor' ? 'longsor' : 'banjir'} tinggi, {kategoriHujan(kecamatan.mm)} {Math.round(kecamatan.mm)} mm
+                </Popup>
+              </CircleMarker>
+            )) : segmenRisiko.map((segmen, index) => (
               <CircleMarker
                 key={`district-${segmen.kode}`}
                 center={segmen.titik}
@@ -319,6 +337,12 @@ export default function RiskMap({
           <span className="legend-swatch" style={{ background: WARNA_KELAS.kosong }} />
           Belum ada data
         </div>
+        {titikWaspada?.length > 0 && (
+          <div className="legend-row">
+            <span className="legend-swatch legend-titik" style={{ background: WARNA_WASPADA }} />
+            Rawan tinggi dan hujan
+          </div>
+        )}
         {dataContoh && <p className="legend-note">Data contoh, bukan hasil model</p>}
       </div>
     </div>

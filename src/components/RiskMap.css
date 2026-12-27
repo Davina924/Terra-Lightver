@@ -261,6 +261,10 @@
   flex-shrink: 0;
 }
 
+.legend-titik {
+  border-radius: 50%;
+}
+
 .legend-note {
   margin: 6px 0 0;
   font-size: 11px;

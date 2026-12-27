@@ -5,19 +5,13 @@ import EditPerjalanan from '../components/EditPerjalanan.jsx';
 import { loadKerawanan, loadGeoProvinsi, loadLocations, kodeTanpaTitik } from '../data/loadDatasets.js';
 import { PAKAI_DATA_CONTOH } from '../data/config.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
+import { alasanTanpaPrakiraan, ambilHujan, kategoriHujan } from '../data/weather.js';
 import './RoutePage.css';
-
-// Musim hujan di Indonesia umumnya Oktober–April
-function musimHujan(tanggal) {
-  if (!tanggal) return false;
-  const bulan = Number(tanggal.split('-')[1]);
-  return bulan >= 10 || bulan <= 4;
-}
 
 function buatRekomendasi({ jenis, hujan, jumlahTinggi, jumlahSedang }) {
   const tips = [];
   if (hujan && jumlahTinggi > 0) {
-    tips.push('Pertimbangkan untuk berangkat pagi hari dan hindari perjalanan malam hari saat musim hujan di wilayah dengan kerawanan tinggi.');
+    tips.push('Pertimbangkan untuk berangkat pagi hari dan hindari perjalanan malam hari saat hujan di wilayah dengan kerawanan tinggi.');
   }
   if (jenis === 'longsor' && jumlahTinggi + jumlahSedang > 0) {
     tips.push('Waspadai retakan tanah, pohon miring, atau material jatuh di tebing sepanjang jalan. Jangan berhenti di bawah lereng curam.');
@@ -25,7 +19,7 @@ function buatRekomendasi({ jenis, hujan, jumlahTinggi, jumlahSedang }) {
   if (jenis === 'banjir' && jumlahTinggi + jumlahSedang > 0) {
     tips.push('Jangan menerobos genangan yang kedalamannya tidak diketahui. Siapkan rute alternatif bila jalan utama tergenang.');
   }
-  if (hujan) {
+  if (hujan || jumlahTinggi > 0) {
     tips.push('Pantau prakiraan cuaca BMKG sebelum berangkat dan tunda perjalanan bila ada peringatan hujan lebat.');
   }
   if (tips.length === 0) {
@@ -116,7 +110,72 @@ export default function RoutePage() {
 
   const emptyFocus = useMemo(() => new Set(), []);
 
-  const hujan = musimHujan(route?.departureDate);
+  // ── Prakiraan hujan di tiap kecamatan yang dilewati, pada tanggal berangkat ──
+  const tanggal = route?.departureDate;
+  const tanpaPrakiraan = tanggal ? alasanTanpaPrakiraan(tanggal) : null;
+  const kunciHujan = tanggal && !tanpaPrakiraan && kecamatanRute.length > 0
+    ? `${tanggal}|${kecamatanRute.map((kecamatan) => kecamatan.titik.join(',')).join(';')}`
+    : '';
+  const [prakiraan, setPrakiraan] = useState({ kunci: '', nilai: [], gagal: false });
+
+  useEffect(() => {
+    if (!kunciHujan) return undefined;
+    let aktif = true;
+    const [hari, titik] = kunciHujan.split('|');
+    ambilHujan(titik.split(';').map((pasangan) => pasangan.split(',').map(Number)), hari)
+      .then((nilai) => aktif && setPrakiraan({ kunci: kunciHujan, nilai, gagal: false }))
+      .catch(() => aktif && setPrakiraan({ kunci: kunciHujan, nilai: [], gagal: true }));
+    return () => { aktif = false; };
+  }, [kunciHujan]);
+
+  const hasilSiap = Boolean(kunciHujan) && prakiraan.kunci === kunciHujan;
+  const hujanRute = hasilSiap
+    ? kecamatanRute
+      .map((kecamatan, index) => ({ ...kecamatan, mm: prakiraan.nilai[index] }))
+      .filter((kecamatan) => Number.isFinite(kecamatan.mm))
+      .sort((a, b) => b.mm - a.mm)
+    : [];
+  // "Papar, Kabupaten Kediri": nama kecamatan bisa sama di daerah lain
+  const namaLengkap = (kecamatan) => [kecamatan.nama, wilayah.get(kecamatan.kode)].filter(Boolean).join(', ');
+  const terderas = hujanRute[0];
+  // Perlu diwaspadai: rawan tinggi sekaligus diperkirakan hujan sedang atau lebih deras
+  const rawanDanHujan = hujanRute
+    .filter((kecamatan) => kecamatan.data?.kelas === 'tinggi' && kecamatan.mm > 20)
+    .map((kecamatan) => ({ ...kecamatan, namaLengkap: namaLengkap(kecamatan) }));
+  const hujan = Boolean(terderas && terderas.mm > 20);
+  const formatTanggal = (nilai) => new Date(`${nilai}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'long' });
+  const namaBencana = jenis === 'longsor' ? 'tanah longsor' : 'banjir';
+
+  let kalimatHujan = '';
+  let waspada = null;
+  let labelHujan = 'Prakiraan hujan';
+  if (tanpaPrakiraan?.jenis === 'belum') {
+    kalimatHujan = `Prakiraan hujan untuk tanggal ini belum tersedia. Cek lagi mulai ${formatTanggal(tanpaPrakiraan.mulai)}.`;
+    labelHujan = 'Belum ada prakiraan';
+  } else if (tanpaPrakiraan?.jenis === 'lewat') {
+    kalimatHujan = 'Tanggal ini sudah lewat, sehingga prakiraan hujan tidak ditampilkan.';
+    labelHujan = 'Sudah lewat';
+  } else if (hasilSiap && (prakiraan.gagal || !terderas)) {
+    kalimatHujan = 'Prakiraan hujan sedang tidak bisa dimuat. Coba lagi sebentar.';
+    labelHujan = 'Gagal dimuat';
+  } else if (terderas) {
+    labelHujan = kategoriHujan(terderas.mm).replace(/^./, (huruf) => huruf.toUpperCase());
+    kalimatHujan = terderas.mm < 0.5
+      ? 'Tidak diperkirakan hujan di kecamatan yang dilewati.'
+      : `Hujan paling deras di rute: ${namaLengkap(terderas)}, ${Math.round(terderas.mm)} mm (${kategoriHujan(terderas.mm)}).`;
+    if (rawanDanHujan.length > 0) {
+      const utama = rawanDanHujan[0];
+      const lainnya = rawanDanHujan.length - 1;
+      // Sudah ada peringatan: kalimat "paling deras" tidak ditampilkan supaya tidak ada dua nama yang membingungkan
+      kalimatHujan = lainnya > 0 ? `${lainnya} kecamatan lain juga perlu diwaspadai, lihat titik biru di peta.` : '';
+      waspada = {
+        judul: `Waspadai ${utama.namaLengkap}`,
+        alasan: `Rawan ${namaBencana} tinggi, diperkirakan ${kategoriHujan(utama.mm)} (${Math.round(utama.mm)} mm).`,
+      };
+    }
+  } else if (tanggal) {
+    kalimatHujan = 'Memuat prakiraan hujan...';
+  }
   const jumlahTinggi = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'tinggi').length;
   const jumlahSedang = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'sedang').length;
   const rekomendasi = buatRekomendasi({
@@ -128,16 +187,6 @@ export default function RoutePage() {
     .filter((kecamatan) => kecamatan.data?.kelas === 'tinggi')
     .sort((a, b) => b.data.skor - a.data.skor)
     .slice(0, 3);
-  let peringatanMusim = '';
-  if (hujan && jumlahTinggi + jumlahSedang > 0) {
-    const bagian = [
-      jumlahTinggi > 0 && `${jumlahTinggi} kecamatan kerawanan tinggi`,
-      jumlahSedang > 0 && `${jumlahSedang} kecamatan kerawanan sedang`,
-    ].filter(Boolean).join(' dan ');
-    const risiko = jenis === 'longsor' ? 'tanah longsor' : 'banjir';
-    peringatanMusim = `Perjalanan ini melewati ${bagian}. Di musim hujan, risiko ${risiko} meningkat.`;
-  }
-
   if (!route) {
     return (
       <main className="route-page route-empty">
@@ -179,13 +228,6 @@ export default function RoutePage() {
         />
       )}
 
-      {peringatanMusim && (
-        <div className={`route-season-banner${jumlahTinggi > 0 ? ' route-season-banner-tinggi' : ''}`} role="alert">
-          <strong>Musim hujan</strong>
-          <span>{peringatanMusim}</span>
-        </div>
-      )}
-
       {/* HP: hasil dalam kalimat lengkap di bawah judul */}
       {kecamatanRute.length > 0 && (
         <div className="route-ringkas">
@@ -207,8 +249,16 @@ export default function RoutePage() {
             ) : (
               `Rute ini tidak melewati kecamatan rawan ${jenis === 'longsor' ? 'longsor' : 'banjir'} tinggi atau sedang.`
             )}
-            {peringatanMusim && ` Saat musim hujan, risiko ${jenis === 'longsor' ? 'tanah longsor' : 'banjir'} meningkat.`}
           </p>
+          {(kalimatHujan || waspada) && (
+            <p className="route-hujan-hp">
+              {waspada && <><b className="route-waspada">{waspada.judul}</b> {waspada.alasan}<br /></>}
+              <b>Prakiraan hujan {formatTanggal(tanggal)}.</b> {kalimatHujan}
+              <small>
+                Sumber: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, kategori hujan BMKG.
+              </small>
+            </p>
+          )}
           <button
             type="button"
             className="route-ringkas-link"
@@ -244,6 +294,7 @@ export default function RoutePage() {
             initialRoute={route}
             adaPanel={layarPenuh && panelTampil}
             layarPenuh={layarPenuh}
+            titikWaspada={rawanDanHujan}
           />
         </div>
 
@@ -261,10 +312,27 @@ export default function RoutePage() {
           {route.departureDate && (
             <div className="route-metric">
               <strong>{new Date(`${route.departureDate}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</strong>
-              <span title={hujan ? 'Oktober sampai April' : 'Mei sampai September'}>{hujan ? 'Musim hujan' : 'Musim kemarau'}</span>
+              <span>{labelHujan}</span>
             </div>
           )}
         </div>
+
+          {(kalimatHujan || waspada) && (
+            <div className="route-panel route-hujan">
+              <h2>Prakiraan hujan {formatTanggal(tanggal)}</h2>
+              {waspada && (
+                <p>
+                  <strong className="route-waspada">{waspada.judul}</strong>
+                  {waspada.alasan}
+                </p>
+              )}
+              {kalimatHujan && <p>{kalimatHujan}</p>}
+              <small>
+                Sumber: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, kategori hujan BMKG.
+                Prakiraan dapat berubah, cek lagi menjelang berangkat.
+              </small>
+            </div>
+          )}
 
           <div className="route-panel">
             <div className="route-panel-head">
