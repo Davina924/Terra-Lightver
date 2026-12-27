@@ -31,8 +31,8 @@ export default function Header() {
     <>
     {/* Hanya tampil di HP, karena blok kanan header disembunyikan di sana */}
     <div className="header-attribution">
-      <img src={logoBpbd} alt="" />
-      <span>Didampingi BPBD Jawa Timur · Tugas Akhir ITS</span>
+      <span><img src={logoRDIB} alt="" />Lab RDIB · Departemen Sistem Informasi ITS</span>
+      <span><img src={logoBpbd} alt="" />Didampingi BPBD Jawa Timur</span>
     </div>
     <header className={`header-container ${transparan ? 'is-transparent' : ''}`}>
       <div className="header-main">
@@ -74,7 +74,7 @@ export default function Header() {
             <img src={logoRDIB} alt="Logo Lab RDIB"/>
             <span>
               <small>Tugas Akhir Lab RDIB</small>
-              <strong>Sistem Informasi ITS</strong>
+              <strong>Departemen Sistem Informasi ITS</strong>
             </span>
           </div>
           <div className="header-partner">
