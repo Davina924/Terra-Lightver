@@ -85,6 +85,17 @@ export default function MetodologiPage() {
       </section>
 
       <section className="info-section">
+        <h2>Cek Perjalanan: prakiraan hujan</h2>
+        <ol className="info-steps">
+          <li><h3>Mencari kecamatan yang dilewati</h3><p>Rute mobil dari data OpenStreetMap dicocokkan dengan batas kecamatan.</p></li>
+          <li><h3>Mengambil prakiraan curah hujan</h3><p>Total curah hujan harian pada tanggal keberangkatan diambil dari <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> untuk satu titik jalur di setiap kecamatan. Prakiraan tersedia paling jauh 16 hari, termasuk hari ini.</p></li>
+          <li><h3>Mengelompokkan curah hujan</h3><p>Memakai kategori harian BMKG: ringan (0,5 sampai 20 mm), sedang (di atas 20 sampai 50 mm), lebat (di atas 50 sampai 100 mm), sangat lebat (di atas 100 sampai 150 mm), dan ekstrem (di atas 150 mm).</p></li>
+          <li><h3>Menandai kecamatan yang perlu diwaspadai</h3><p>Sebuah kecamatan ditandai jika kelas kerawanannya Tinggi dan prakiraan hujannya di atas 20 mm. Aturan gabungan ini ditetapkan untuk TERRA, bukan standar BMKG.</p></li>
+        </ol>
+        <p className="info-note">Prakiraan hujan tidak mengubah skor atau kelas kerawanan. Tanda waspada bukan prediksi bahwa banjir atau tanah longsor akan terjadi.</p>
+      </section>
+
+      <section className="info-section">
         <p className="info-note">Sebelum menggunakan hasil TERRA, baca juga halaman <Link to="/disclaimer">Disclaimer</Link>.</p>
       </section>
     </div>

@@ -24,6 +24,7 @@ export default function DisclaimerPage() {
           <li><strong>Riwayat kejadian bergantung pada pencatatan.</strong> Riwayat banjir dan tanah longsor berasal dari kejadian yang tercatat pada tahun 2019 sampai 2025.</li>
           <li><strong>Satu nilai untuk satu kecamatan.</strong> Kondisi di tingkat desa, kelurahan, atau jalan dapat berbeda dari kelas kecamatannya.</li>
           <li><strong>Rekomendasi bersifat umum.</strong> Langkah persiapan yang ditampilkan tidak menggantikan arahan resmi dari BNPB, BPBD, maupun BMKG.</li>
+          <li><strong>Prakiraan hujan dapat berubah.</strong> Angka pada Cek Perjalanan berasal dari Open-Meteo, bukan dari BMKG, dan makin jauh tanggalnya makin kurang pasti. Cek kembali menjelang berangkat.</li>
         </ol>
       </section>
 
