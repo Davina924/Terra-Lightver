@@ -274,6 +274,11 @@ export default function RoutePage() {
                 <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>
               </div>
             </div>
+            <p className="route-asumsi">
+              Rute dihitung untuk perjalanan mobil melalui jalan darat, termasuk penyeberangan feri jika ada.
+              TERRA memakai rute utama dari data OpenStreetMap sehingga hasilnya dapat berbeda dari Google Maps.
+              Kemacetan dan penutupan jalan tidak diperhitungkan.
+            </p>
             {!geoRute && !dataError && <p className="route-summary-note">Memuat kecamatan yang dilewati rute...</p>}
             {dataError && <p className="route-sample-note" role="alert">{dataError}</p>}
             {geo && kecamatanRute.length === 0 && (

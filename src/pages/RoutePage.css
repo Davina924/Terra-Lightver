@@ -180,3 +180,6 @@
 /* Warna sama dengan halaman cek wilayah: Banjir biru, Longsor coklat */
 .route-risk-switch button:first-child.active { background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%); }
 .route-risk-switch button:last-child.active { background: linear-gradient(135deg, #7c3f1d 0%, #b45309 100%); }
+
+
+.route-asumsi { margin: 0 0 12px; color: #475569; font-size: 12px; line-height: 1.55; }
