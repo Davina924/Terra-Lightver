@@ -214,11 +214,9 @@ export default function HomePage() {
           </button>
         </div>
         ) : (
-          <div className="journey-start-card">
+          <div className="search-card journey-start-card">
             <form onSubmit={handleRouteSubmit}>
-              <p className="search-label">CEK KERAWANAN SEPANJANG PERJALANAN</p>
-              <h2>Masukkan asal dan tujuan perjalanan.</h2>
-              <p>Gunakan nama tempat, alamat, atau lokasi yang mudah dikenali agar titik rute lebih spesifik.</p>
+              <p className="search-label">PILIH RUTE PERJALANAN</p>
               <div className="journey-fields">
                 <LocationAutocomplete
                   label="Berangkat dari"

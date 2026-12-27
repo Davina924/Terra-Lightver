@@ -6,20 +6,23 @@
 
 .journey-location-field > span {
   color: #475569;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.72rem;
   font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .journey-location-field input {
   box-sizing: border-box;
   width: 100%;
-  padding: 12px 13px;
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  border-radius: 12px;
-  background: #fff;
+  padding: 14px 16px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  border-radius: 18px;
+  background: rgba(248, 250, 252, 0.85);
   color: #0f172a;
-  font: inherit;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
   outline: none;
 }
 
