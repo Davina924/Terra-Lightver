@@ -89,10 +89,29 @@ export default function MetodologiPage() {
         <ol className="info-steps">
           <li><h3>Mencari kecamatan yang dilewati</h3><p>Rute mobil dari data OpenStreetMap dicocokkan dengan batas kecamatan.</p></li>
           <li><h3>Mengambil prakiraan curah hujan</h3><p>Total curah hujan harian pada tanggal keberangkatan diambil dari <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> untuk satu titik jalur di setiap kecamatan. Prakiraan tersedia paling jauh 16 hari, termasuk hari ini.</p></li>
-          <li><h3>Mengelompokkan curah hujan</h3><p>Memakai kategori harian BMKG: ringan (0,5 sampai 20 mm), sedang (di atas 20 sampai 50 mm), lebat (di atas 50 sampai 100 mm), sangat lebat (di atas 100 sampai 150 mm), dan ekstrem (di atas 150 mm).</p></li>
-          <li><h3>Menandai kecamatan yang perlu diwaspadai</h3><p>Sebuah kecamatan ditandai jika kelas kerawanannya Tinggi dan prakiraan hujannya di atas 20 mm. Aturan gabungan ini ditetapkan untuk TERRA, bukan standar BMKG.</p></li>
+          <li>
+            <h3>Mengelompokkan curah hujan</h3>
+            <p>Memakai kategori hujan harian BMKG.</p>
+            <table className="info-tabel">
+              <thead><tr><th>Kategori</th><th>Curah hujan (mm per hari)</th></tr></thead>
+              <tbody>
+                <tr><td>Ringan</td><td>0,5 sampai kurang dari 20</td></tr>
+                <tr><td>Sedang</td><td>20 sampai kurang dari 50</td></tr>
+                <tr><td>Lebat</td><td>50 sampai kurang dari 100</td></tr>
+                <tr><td>Sangat lebat</td><td>100 sampai 150</td></tr>
+                <tr><td>Ekstrem</td><td>di atas 150</td></tr>
+              </tbody>
+            </table>
+          </li>
+          <li><h3>Menandai kecamatan yang perlu diwaspadai</h3><p>Sebuah kecamatan ditandai jika kelas kerawanannya Tinggi dan prakiraan hujannya 20 mm atau lebih. Aturan gabungan ini ditetapkan untuk TERRA, bukan standar BMKG.</p></li>
         </ol>
         <p className="info-note">Prakiraan hujan tidak mengubah skor atau kelas kerawanan. Tanda waspada bukan prediksi bahwa banjir atau tanah longsor akan terjadi.</p>
+        <p className="info-note">
+          Sumber kategori hujan: Badan Meteorologi, Klimatologi, dan Geofisika, Stasiun Klimatologi Sumatera Selatan. (2025).{' '}
+          <a href="https://staklim-sumsel.bmkg.go.id/wp-content/uploads/2023/09/BULETIN-BMKG-EDISI-DESEMBER-2025.pdf" target="_blank" rel="noreferrer">
+            <em>Buletin Iklim Sumatera Selatan</em>, Tahun XL, No. 14, Desember 2025
+          </a>, halaman 6.
+        </p>
       </section>
 
       <section className="info-section">

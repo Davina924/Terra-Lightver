@@ -259,7 +259,7 @@ export default function HomePage() {
               >
                 {routeLoading ? 'Mencari rute...' : 'Cek rute dan kerawanan ➔'}
               </button>
-              <p className="journey-note">Rute mobil melalui jalan darat dan feri, berdasarkan data OpenStreetMap. Hasilnya dapat berbeda dari Google Maps.</p>
+              <p className="journey-note">Rute mobil melalui jalan darat dan feri, berdasarkan data OpenStreetMap. Kemacetan dan penutupan jalan tidak diperhitungkan.</p>
             </form>
           </div>
         )}

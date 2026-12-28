@@ -26,12 +26,12 @@ export function alasanTanpaPrakiraan(tanggal) {
   return null;
 }
 
-// Kategori curah hujan harian BMKG
+// Kategori curah hujan harian, mengacu Buletin Iklim Sumatera Selatan (BMKG), Desember 2025, hlm. 6
 export function kategoriHujan(mm) {
   if (mm < 0.5) return 'tidak hujan';
-  if (mm <= 20) return 'hujan ringan';
-  if (mm <= 50) return 'hujan sedang';
-  if (mm <= 100) return 'hujan lebat';
+  if (mm < 20) return 'hujan ringan';
+  if (mm < 50) return 'hujan sedang';
+  if (mm < 100) return 'hujan lebat';
   if (mm <= 150) return 'hujan sangat lebat';
   return 'hujan ekstrem';
 }

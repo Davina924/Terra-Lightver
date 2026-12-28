@@ -140,9 +140,9 @@ export default function RoutePage() {
   const terderas = hujanRute[0];
   // Perlu diwaspadai: rawan tinggi sekaligus diperkirakan hujan sedang atau lebih deras
   const rawanDanHujan = hujanRute
-    .filter((kecamatan) => kecamatan.data?.kelas === 'tinggi' && kecamatan.mm > 20)
+    .filter((kecamatan) => kecamatan.data?.kelas === 'tinggi' && kecamatan.mm >= 20)
     .map((kecamatan) => ({ ...kecamatan, namaLengkap: namaLengkap(kecamatan) }));
-  const hujan = Boolean(terderas && terderas.mm > 20);
+  const hujan = Boolean(terderas && terderas.mm >= 20);
   const formatTanggal = (nilai) => new Date(`${nilai}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'long' });
   const namaBencana = jenis === 'longsor' ? 'tanah longsor' : 'banjir';
 

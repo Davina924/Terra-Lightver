@@ -32,3 +32,7 @@
   .info-table { font-size: 14px; }
   .info-table th, .info-table td { padding: 10px 12px; }
 }
+
+.info-tabel { width: 100%; max-width: 420px; margin-top: 10px; border-collapse: collapse; font-size: 14px; color: #334155; }
+.info-tabel th, .info-tabel td { padding: 7px 12px 7px 0; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+.info-tabel th { color: #0f172a; font-weight: 700; }
