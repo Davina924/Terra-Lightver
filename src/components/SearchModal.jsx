@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import './SearchModal.css';
+import { useBahasa } from '../data/bahasa.js';
+import { pesan } from '../data/terjemahan.js';
 
 function normalizeSearchText(value) {
   return String(value ?? '')
@@ -20,6 +22,7 @@ export default function SearchModal({
   searchQuery,
   onSearchQueryChange,
 }) {
+  const { bahasa, t } = useBahasa();
   const [activeTab, setActiveTab] = useState(
     currentSelection.kabupaten ? 'kecamatan' : 
     currentSelection.provinsi ? 'kabupaten' : 'provinsi'
@@ -77,26 +80,32 @@ export default function SearchModal({
     !normalizedScopeQuery || normalizeSearchText(location.name).includes(normalizedScopeQuery)
   ));
 
+  const namaTab = {
+    provinsi: t('provinsi', 'provinces'),
+    kabupaten: t('kabupaten/kota', 'regencies/cities'),
+    kecamatan: t('kecamatan', 'districts'),
+  }[activeTab];
+
   return (
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-tabs">
           <button className={`tab-btn ${activeTab === 'provinsi' ? 'active' : ''}`} onClick={() => handleTabChange('provinsi')}>
-            Provinsi {currentSelection.provinsi && '✓'}
+            {t('Provinsi', 'Province')} {currentSelection.provinsi && '✓'}
           </button>
           <button className={`tab-btn ${activeTab === 'kabupaten' ? 'active' : ''}`} onClick={() => currentSelection.provinsi && handleTabChange('kabupaten')} disabled={!currentSelection.provinsi}>
-            Kabupaten / Kota {currentSelection.kabupaten && '✓'}
+            {t('Kabupaten / Kota', 'Regency / City')} {currentSelection.kabupaten && '✓'}
           </button>
           <button className={`tab-btn ${activeTab === 'kecamatan' ? 'active' : ''}`} onClick={() => currentSelection.kabupaten && handleTabChange('kecamatan')} disabled={!currentSelection.kabupaten}>
-            Kecamatan {currentSelection.kecamatan && '✓'}
+            {t('Kecamatan', 'District')} {currentSelection.kecamatan && '✓'}
           </button>
         </div>
 
         <div className="modal-search">
           <input
             type="search"
-            placeholder={`Cari ${activeTab === 'kabupaten' ? 'kabupaten/kota' : activeTab} di daftar ini...`}
-            aria-label={`Cari ${activeTab} dalam daftar`}
+            placeholder={t(`Cari ${namaTab} di daftar ini...`, `Search ${namaTab} in this list...`)}
+            aria-label={t(`Cari ${namaTab} dalam daftar`, `Search ${namaTab} in the list`)}
             value={scopeQuery}
             onChange={(event) => setScopeQuery(event.target.value)}
           />
@@ -114,8 +123,8 @@ export default function SearchModal({
               }}
             >
               <span>
-                <span className="item-name">Seluruh Indonesia</span>
-                <span className="item-desc">{locationsData.length} provinsi · Cakupan nasional</span>
+                <span className="item-name">{t('Seluruh Indonesia', 'All of Indonesia')}</span>
+                <span className="item-desc">{locationsData.length} {t('provinsi · Cakupan nasional', 'provinces · National coverage')}</span>
               </span>
             </button>
           )}
@@ -133,7 +142,7 @@ export default function SearchModal({
             >
               <span>
                 <span className="item-name">{prov.name}</span>
-                <span className="item-desc">{prov.kabupaten.length} Kabupaten/Kota · Provinsi</span>
+                <span className="item-desc">{prov.kabupaten.length} {t('Kabupaten/Kota · Provinsi', 'regencies/cities · Province')}</span>
               </span>
             </button>
           ))}
@@ -151,7 +160,7 @@ export default function SearchModal({
             >
               <span>
                 <span className="item-name">{district.name}</span>
-                <span className="item-desc">{province.name} · Kabupaten/Kota</span>
+                <span className="item-desc">{province.name} · {t('Kabupaten/Kota', 'Regency/City')}</span>
               </span>
             </button>
           ))}
@@ -169,7 +178,7 @@ export default function SearchModal({
             >
               <span>
                 <span className="item-name">{subdistrict.name}</span>
-                <span className="item-desc">{district.name} · {province.name} · Kecamatan</span>
+                <span className="item-desc">{district.name} · {province.name} · {t('Kecamatan', 'District')}</span>
               </span>
             </button>
           ))}
@@ -178,7 +187,7 @@ export default function SearchModal({
             <button key={prov.id} type="button" className="list-item" onClick={() => handleSelectProvinsi(prov)}>
               <span>
                 <span className="item-name">{prov.name}</span>
-                <span className="item-desc">{prov.kabupaten.length} Kabupaten/Kota</span>
+                <span className="item-desc">{prov.kabupaten.length} {t('Kabupaten/Kota', 'regencies/cities')}</span>
               </span>
             </button>
           ))}
@@ -202,29 +211,29 @@ export default function SearchModal({
           ))}
 
           {locationsData.length === 0 && (
-            <p className="empty-msg">{locationsLoadError || 'Memuat data wilayah...'}</p>
+            <p className="empty-msg">{locationsLoadError ? pesan(locationsLoadError, bahasa) : t('Memuat data wilayah...', 'Loading area data...')}</p>
           )}
 
-          {!normalizedQuery && !normalizedScopeQuery && activeTab === 'kabupaten' && kabList.length === 0 && <p className="empty-msg">Pilih provinsi terlebih dahulu.</p>}
-          {!normalizedQuery && !normalizedScopeQuery && activeTab === 'kecamatan' && kecList.length === 0 && <p className="empty-msg">Pilih kabupaten/kota terlebih dahulu.</p>}
+          {!normalizedQuery && !normalizedScopeQuery && activeTab === 'kabupaten' && kabList.length === 0 && <p className="empty-msg">{t('Pilih provinsi terlebih dahulu.', 'Choose a province first.')}</p>}
+          {!normalizedQuery && !normalizedScopeQuery && activeTab === 'kecamatan' && kecList.length === 0 && <p className="empty-msg">{t('Pilih kabupaten/kota terlebih dahulu.', 'Choose a regency/city first.')}</p>}
           {normalizedQuery && locationsData.length > 0 && matchingProvinces.length === 0 && (matchingDistricts.length > 0 || matchingSubdistricts.length > 0) && (
             <p className="search-fallback-msg">
               {matchingDistricts.length > 0
-                ? 'Klik hasil untuk memilih kabupaten/kota beserta provinsinya.'
-                : 'Klik hasil untuk memilih kecamatan beserta kabupaten/kota dan provinsinya.'}
+                ? t('Klik hasil untuk memilih kabupaten/kota beserta provinsinya.', 'Click a result to select the regency/city and its province.')
+                : t('Klik hasil untuk memilih kecamatan beserta kabupaten/kota dan provinsinya.', 'Click a result to select the district, its regency/city, and province.')}
             </p>
           )}
           {normalizedQuery && locationsData.length > 0 && matchingProvinces.length === 0 && matchingDistricts.length === 0 && matchingSubdistricts.length === 0 && (
-            <p className="empty-msg">Provinsi, kabupaten/kota, atau kecamatan tidak ditemukan.</p>
+            <p className="empty-msg">{t('Provinsi, kabupaten/kota, atau kecamatan tidak ditemukan.', 'No province, regency/city, or district found.')}</p>
           )}
           {!normalizedQuery && normalizedScopeQuery && filteredList.length === 0 && (
-            <p className="empty-msg">Tidak ada {activeTab} yang cocok di daftar ini.</p>
+            <p className="empty-msg">{t(`Tidak ada ${namaTab} yang cocok di daftar ini.`, `No matching ${namaTab} in this list.`)}</p>
           )}
         </div>
 
         <div className="modal-footer">
-          <span className="footer-hint">Pilih berurutan: provinsi, kabupaten/kota, lalu kecamatan.</span>
-          <button type="button" className="btn-close-modal" onClick={onClose}>Tutup</button>
+          <span className="footer-hint">{t('Pilih berurutan: provinsi, kabupaten/kota, lalu kecamatan.', 'Choose in order: province, regency/city, then district.')}</span>
+          <button type="button" className="btn-close-modal" onClick={onClose}>{t('Tutup', 'Close')}</button>
         </div>
       </div>
     </div>

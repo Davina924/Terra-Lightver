@@ -6,7 +6,9 @@ import {
   loadFloodEvents, loadLandslideEvents, loadLocations, loadKerawanan, loadGeoProvinsi,
   normalizeRegionName, kodeTanpaTitik,
 } from '../data/loadDatasets.js';
-import { PAKAI_DATA_CONTOH, WARNA_KELAS, LABEL_KELAS, TANGGAL_PEMBARUAN } from '../data/config.js';
+import { PAKAI_DATA_CONTOH, WARNA_KELAS, TANGGAL_PEMBARUAN } from '../data/config.js';
+import { useBahasa } from '../data/bahasa.js';
+import { labelKelas, namaFaktor, pesan } from '../data/terjemahan.js';
 
 // Rekomendasi mitigasi per jenis bencana & kelas kerawanan.
 // Silakan disesuaikan setelah konsultasi dengan BPBD.
@@ -47,6 +49,43 @@ const MITIGASI = {
   },
 };
 
+const MITIGASI_EN = {
+  banjir: {
+    tinggi: [
+      ['Prepare an Emergency Bag', 'Pack important documents, medicine, a torch, and clothes for 3 days.'],
+      ['Know Your Evacuation Route', 'Know where the shelters are and the fastest way to higher ground.'],
+      ['Follow Early Warnings', 'Check BMKG weather updates and BPBD announcements during the rainy season.'],
+    ],
+    sedang: [
+      ['Watch Water Levels', 'Be alert to sudden rises in rivers or drains.'],
+      ['Clear Drainage', 'Keep gutters and culverts around your home free of blockages.'],
+      ['Protect Documents', 'Keep important documents up high or in waterproof containers.'],
+    ],
+    rendah: [
+      ['Stay Alert', 'Low susceptibility does not mean flood-free, especially during extreme rain.'],
+      ['Keep Waterways Clear', 'Do not throw rubbish into rivers or gutters.'],
+      ['Save Emergency Numbers', 'Note your local BPBD number and the 112 emergency service.'],
+    ],
+  },
+  longsor: {
+    tinggi: [
+      ['Recognize Warning Signs', 'Watch for new ground cracks, leaning trees, or muddy water from slopes.'],
+      ['Stay Away from Slope Bases', 'Do not stay at the foot of a slope during long, heavy rain.'],
+      ['Know Your Evacuation Route', 'Know safe places away from slopes and streams.'],
+    ],
+    sedang: [
+      ['Manage Water Flow', 'Keep rainwater from soaking excessively into slopes near your home.'],
+      ['Plant Holding Vegetation', 'Deep-rooted plants help hold slope soil in place.'],
+      ['Monitor During Rain', 'Look for changes on slopes after heavy rain.'],
+    ],
+    rendah: [
+      ['Stay Alert', 'Low susceptibility does not mean landslide-free during extreme rain.'],
+      ['Avoid Cutting Slopes', 'Seek advice before digging or cutting into a slope.'],
+      ['Save Emergency Numbers', 'Note your local BPBD number and the 112 emergency service.'],
+    ],
+  },
+};
+
 const PALET = {
   longsor: { primary: '#7c3f1d', soft: '#f7efe9' },
   banjir: { primary: '#2563eb', soft: '#edf6ff' },
@@ -61,14 +100,16 @@ function cariNama(list, nama) {
   return list?.find((item) => normalizeRegionName(item.name) === target) ?? null;
 }
 
-function formatLuas(km2) {
-  if (!km2) return 'Belum tersedia';
-  return `${km2.toLocaleString('id-ID', { maximumFractionDigits: km2 < 100 ? 2 : 0 })} km²`;
+function formatLuas(km2, bahasa) {
+  if (!km2) return bahasa === 'en' ? 'Not available' : 'Belum tersedia';
+  return `${km2.toLocaleString(bahasa === 'en' ? 'en-GB' : 'id-ID', { maximumFractionDigits: km2 < 100 ? 2 : 0 })} km²`;
 }
 
 export default function DisasterDetailPage() {
   const navigate = useNavigate();
   const { state } = useLocation();
+  const { bahasa, t } = useBahasa();
+  const lokal = bahasa === 'en' ? 'en-GB' : 'id-ID';
   const [disasterType, setDisasterType] = useState('longsor');
   const [locations, setLocations] = useState([]);
   const [floodEvents, setFloodEvents] = useState([]);
@@ -185,7 +226,7 @@ export default function DisasterDetailPage() {
 
   // ── 3. Hasil klasifikasi untuk wilayah terpilih ─────────────────────
   const isLongsor = disasterType === 'longsor';
-  const disasterName = isLongsor ? 'Tanah Longsor' : 'Banjir';
+  const disasterName = isLongsor ? t('Tanah Longsor', 'Landslide') : t('Banjir', 'Flood');
   const palette = PALET[disasterType];
   const themeColor = palette.primary;
   const dataContoh = PAKAI_DATA_CONTOH[disasterType];
@@ -206,7 +247,7 @@ export default function DisasterDetailPage() {
       ? Object.entries(jumlahPerKelas).sort((a, b) => b[1] - a[1])[0][0]
       : undefined;
   const warnaStatus = WARNA_KELAS[kelasUtama] ?? WARNA_KELAS.kosong;
-  const labelStatus = kelasUtama ? LABEL_KELAS[kelasUtama] : 'Belum ada data';
+  const labelStatus = kelasUtama ? labelKelas(kelasUtama, bahasa) : t('Belum ada data', 'No data yet');
 
   // Faktor dominan: kecamatan → dari datanya; wilayah lebih besar → faktor yang paling sering jadi nomor 1
   let faktorList = [];
@@ -230,18 +271,18 @@ export default function DisasterDetailPage() {
     .reduce((total, f) => total + (Number(f.properties.luas_km2) || 0), 0);
 
   let targetName = provName;
-  let subtitleName = isIndonesia ? 'Seluruh wilayah Indonesia' : 'Indonesia';
+  let subtitleName = isIndonesia ? t('Seluruh wilayah Indonesia', 'The whole of Indonesia') : 'Indonesia';
   let subWilayah = isIndonesia
-    ? ['Jumlah Kabupaten / Kota', `${locations.reduce((total, province) => total + province.kabupaten.length, 0)} Kab/Kota`]
-    : ['Jumlah Kabupaten / Kota', provObj ? `${provObj.kabupaten.length} Kab/Kota` : '-'];
+    ? [t('Jumlah Kabupaten / Kota', 'Regencies / Cities'), `${locations.reduce((total, province) => total + province.kabupaten.length, 0)} ${t('Kab/Kota', 'regencies/cities')}`]
+    : [t('Jumlah Kabupaten / Kota', 'Regencies / Cities'), provObj ? `${provObj.kabupaten.length} ${t('Kab/Kota', 'regencies/cities')}` : '-'];
   if (kecName) {
     targetName = kecName;
     subtitleName = `${kabName}, ${provName}`;
-    subWilayah = ['Kode Wilayah', kecObj?.kode || '-'];
+    subWilayah = [t('Kode Wilayah', 'Area Code'), kecObj?.kode || '-'];
   } else if (kabName) {
     targetName = kabName;
     subtitleName = provName;
-    subWilayah = ['Jumlah Kecamatan', kabObj ? `${kabObj.kecamatan.length} Kecamatan` : '-'];
+    subWilayah = [t('Jumlah Kecamatan', 'Number of Districts'), kabObj ? `${kabObj.kecamatan.length} ${t('Kecamatan', 'districts')}` : '-'];
   }
 
   // ── 5. Histori kejadian, cara hitung banjir dan longsor sama (tahun tanpa kejadian tetap ditampilkan = 0) ──
@@ -267,14 +308,14 @@ export default function DisasterDetailPage() {
   const latestYearCount = latestYear ? eventYears.filter((y) => y === latestYear).length : 0;
   const historyError = isLongsor ? landslideDataError : floodDataError;
   const historyReady = isLongsor ? landslideEvents !== null : isFloodDataLoaded;
-  const historyStatus = historyError ? 'Gagal memuat data' : 'Memuat data...';
+  const historyStatus = historyError ? t('Gagal memuat data', 'Failed to load data') : t('Memuat data...', 'Loading data...');
 
-  const mitigasi = MITIGASI[disasterType][kelasUtama ?? 'sedang'];
+  const mitigasi = (bahasa === 'en' ? MITIGASI_EN : MITIGASI)[disasterType][kelasUtama ?? 'sedang'];
 
   return (
     <div className={`dashboard-container ${layarPenuh ? 'peta-penuh' : ''} ${panelTampil ? '' : 'panel-sembunyi'}`}>
       <div className="dashboard-subheader">
-        <button className="btn-back" onClick={() => navigate('/')}>❮ Kembali</button>
+        <button className="btn-back" onClick={() => navigate('/')}>❮ {t('Kembali', 'Back')}</button>
         <div className="breadcrumbs">
           <span style={{ color: !kabName ? themeColor : 'inherit', fontWeight: !kabName ? 700 : 400 }}>{provName}</span>
           {kabName && (
@@ -289,16 +330,18 @@ export default function DisasterDetailPage() {
         <div className="col-left">
           <div className="toggle-container">
             <button className={`toggle-btn ${!isLongsor ? 'active-banjir' : ''}`} onClick={() => setDisasterType('banjir')}>
-              Banjir
+              {t('Banjir', 'Flood')}
             </button>
             <button className={`toggle-btn ${isLongsor ? 'active-longsor' : ''}`} onClick={() => setDisasterType('longsor')}>
-              Tanah Longsor
+              {t('Tanah Longsor', 'Landslide')}
             </button>
           </div>
 
           {/* Khusus layar ponsel: kelas terlihat tanpa scroll */}
           <div className="mobile-status" style={{ borderColor: warnaStatus }}>
-            <span>{kecObj ? 'Kerawanan' : 'Kerawanan dominan'} {disasterName}</span>
+            <span>{bahasa === 'en'
+              ? `${disasterName} ${kecObj ? 'susceptibility' : 'dominant susceptibility'}`
+              : `${kecObj ? 'Kerawanan' : 'Kerawanan dominan'} ${disasterName}`}</span>
             <strong
               className="score-badge"
               style={{ backgroundColor: warnaStatus, color: kelasUtama === 'sedang' ? '#3b2a00' : '#fff' }}
@@ -309,42 +352,42 @@ export default function DisasterDetailPage() {
 
           <div className="dropdown-group">
             <label className="dropdown-field">
-              <span>Provinsi</span>
+              <span>{t('Provinsi', 'Province')}</span>
               <select
                 className="dropdown-mock"
-                aria-label="Provinsi"
+                aria-label={t('Provinsi', 'Province')}
                 value={isIndonesia ? 'indonesia' : String(provObj?.id ?? '')}
                 onChange={(event) => pilihProvinsi(event.target.value)}
                 disabled={locations.length === 0}
               >
-                <option value="indonesia">Seluruh Indonesia</option>
+                <option value="indonesia">{t('Seluruh Indonesia', 'All of Indonesia')}</option>
                 {locations.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
               </select>
             </label>
             {!isIndonesia && provObj && (
               <label className="dropdown-field">
-                <span>Kabupaten / Kota</span>
+                <span>{t('Kabupaten / Kota', 'Regency / City')}</span>
                 <select
                   className="dropdown-mock"
-                  aria-label="Kabupaten atau kota"
+                  aria-label={t('Kabupaten atau kota', 'Regency or city')}
                   value={String(kabObj?.id ?? '')}
                   onChange={(event) => pilihKabupaten(event.target.value)}
                 >
-                  <option value="">{layarHp ? 'Semua' : 'Semua kabupaten/kota'}</option>
+                  <option value="">{layarHp ? t('Semua', 'All') : t('Semua kabupaten/kota', 'All regencies/cities')}</option>
                   {provObj.kabupaten.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
                 </select>
               </label>
             )}
             {!isIndonesia && kabObj && (
               <label className="dropdown-field">
-                <span>Kecamatan</span>
+                <span>{t('Kecamatan', 'District')}</span>
                 <select
                   className="dropdown-mock"
-                  aria-label="Kecamatan"
+                  aria-label={t('Kecamatan', 'District')}
                   value={String(kecObj?.id ?? '')}
                   onChange={(event) => pilihKecamatan(event.target.value)}
                 >
-                  <option value="">{layarHp ? 'Semua' : 'Semua kecamatan'}</option>
+                  <option value="">{layarHp ? t('Semua', 'All') : t('Semua kecamatan', 'All districts')}</option>
                   {kabObj.kecamatan.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
                 </select>
               </label>
@@ -352,50 +395,53 @@ export default function DisasterDetailPage() {
           </div>
 
           <div className="history-section">
-            <h3 className="section-title">Histori Kejadian {disasterName}</h3>
+            <h3 className="section-title">{t(`Histori Kejadian ${disasterName}`, `${disasterName} Event History`)}</h3>
             <div className="history-stats">
               <div>
-                <p className="stat-label">TOTAL KEJADIAN</p>
+                <p className="stat-label">{t('TOTAL KEJADIAN', 'TOTAL EVENTS')}</p>
                 {historyError || !historyReady ? (
                   <p className="stat-value">{historyStatus}</p>
                 ) : (
                   <div className="stat-reading">
-                    <span className="stat-value stat-number" style={{ color: themeColor }}>{kejadianUnik.length.toLocaleString('id-ID')}</span>
-                    <span className="stat-unit">Kejadian</span>
+                    <span className="stat-value stat-number" style={{ color: themeColor }}>{kejadianUnik.length.toLocaleString(lokal)}</span>
+                    <span className="stat-unit">{t('Kejadian', 'Events')}</span>
                   </div>
                 )}
               </div>
               <div>
-                <p className="stat-label">TAHUN TERBARU ({latestYear || '-'})</p>
+                <p className="stat-label">{t('TAHUN TERBARU', 'LATEST YEAR')} ({latestYear || '-'})</p>
                 {historyError || !historyReady ? (
                   <p className="stat-value">{historyStatus}</p>
                 ) : latestYear ? (
                   <div className="stat-reading">
                     <span className="stat-value stat-number" style={{ color: themeColor }}>{latestYearCount}</span>
-                    <span className="stat-unit">Kali</span>
+                    <span className="stat-unit">{t('Kali', 'Times')}</span>
                   </div>
                 ) : (
-                  <p className="stat-value">Tidak ada catatan</p>
+                  <p className="stat-value">{t('Tidak ada catatan', 'No records')}</p>
                 )}
               </div>
             </div>
             {historyError ? (
-              <div className="annual-chart-state" role="alert">{historyError}</div>
+              <div className="annual-chart-state" role="alert">{pesan(historyError, bahasa)}</div>
             ) : !historyReady ? (
-              <div className="annual-chart-state" role="status">Memuat histori kejadian...</div>
+              <div className="annual-chart-state" role="status">{t('Memuat histori kejadian...', 'Loading event history...')}</div>
             ) : yearlyCounts.length === 0 ? (
-              <div className="annual-chart-state">Belum ada catatan kejadian pada data BNPB 2019 sampai 2025 untuk wilayah ini. Bukan berarti tidak pernah terjadi.</div>
+              <div className="annual-chart-state">{t('Belum ada catatan kejadian pada data BNPB 2019 sampai 2025 untuk wilayah ini. Bukan berarti tidak pernah terjadi.', 'No events are recorded for this area in BNPB data from 2019 to 2025. This does not mean none ever happened.')}</div>
             ) : (
               <div className="annual-chart-wrap">
                 <svg
                   className="annual-chart"
                   viewBox="0 0 320 156"
                   role="img"
-                  aria-label={`Jumlah kejadian ${disasterName.toLowerCase()} per tahun untuk ${targetName}, lima tahun hingga ${latestYear}`}
+                  aria-label={t(
+                    `Jumlah kejadian ${disasterName.toLowerCase()} per tahun untuk ${targetName}, lima tahun hingga ${latestYear}`,
+                    `${disasterName} events per year for ${targetName}, five years to ${latestYear}`,
+                  )}
                   style={{ color: themeColor }}
                 >
-                  <title>{`Jumlah kejadian ${disasterName.toLowerCase()} per tahun`}</title>
-                  <desc>{yearlyCounts.map(({ year, count }) => `${year}: ${count} kejadian`).join('. ')}.</desc>
+                  <title>{t(`Jumlah kejadian ${disasterName.toLowerCase()} per tahun`, `${disasterName} events per year`)}</title>
+                  <desc>{yearlyCounts.map(({ year, count }) => `${year}: ${count} ${t('kejadian', 'events')}`).join('. ')}.</desc>
                   {[24, 68, 112].map((y) => (
                     <line key={y} className="annual-chart-grid" x1="30" x2="310" y1={y} y2={y} />
                   ))}
@@ -408,7 +454,7 @@ export default function DisasterDetailPage() {
                     return (
                       <g key={year}>
                         <rect className="annual-chart-bar" x={x} y={y} width={barWidth} height={barHeight} rx="4">
-                          <title>{`${year}: ${count} kejadian`}</title>
+                          <title>{`${year}: ${count} ${t('kejadian', 'events')}`}</title>
                         </rect>
                         <text className="annual-chart-count" x={x + barWidth / 2} y={y - 7} textAnchor="middle">{count}</text>
                         <text className="annual-chart-year" x={x + barWidth / 2} y="136" textAnchor="middle">{year}</text>
@@ -416,8 +462,8 @@ export default function DisasterDetailPage() {
                     );
                   })}
                 </svg>
-                <p className="annual-chart-caption">5 tahun hingga {latestYear}</p>
-                <p className="annual-chart-caption">Berdasarkan catatan BNPB, <span className="caption-lanjut">bisa saja belum lengkap.</span></p>
+                <p className="annual-chart-caption">{t('5 tahun hingga', '5 years to')} {latestYear}</p>
+                <p className="annual-chart-caption">{t('Berdasarkan catatan BNPB,', 'Based on BNPB records,')} <span className="caption-lanjut">{t('bisa saja belum lengkap.', 'which may be incomplete.')}</span></p>
               </div>
             )}
           </div>
@@ -429,11 +475,11 @@ export default function DisasterDetailPage() {
             <div className="map-tools">
               {layarPenuh && (
                 <button type="button" onClick={() => setPanelTampil((tampil) => !tampil)}>
-                  {panelTampil ? 'Sembunyikan panel' : 'Tampilkan panel'}
+                  {panelTampil ? t('Sembunyikan panel', 'Hide panel') : t('Tampilkan panel', 'Show panel')}
                 </button>
               )}
               <button type="button" onClick={() => { setLayarPenuh((penuh) => !penuh); setPanelTampil(true); }}>
-                {layarPenuh ? '✕ Keluar layar penuh' : '⛶ Layar penuh'}
+                {layarPenuh ? t('✕ Keluar layar penuh', '✕ Exit full screen') : t('⛶ Layar penuh', '⛶ Full screen')}
               </button>
             </div>
             <RiskMap
@@ -448,10 +494,10 @@ export default function DisasterDetailPage() {
               layarPenuh={layarPenuh}
             >
               <div className="map-overlay-info">
-                <h3>Fokus Wilayah {targetName.replace(/(Kec\. |Kab\. )/g, '')}</h3>
+                <h3>{t('Fokus Wilayah', 'Area in Focus:')} {targetName.replace(/(Kec\. |Kab\. )/g, '')}</h3>
                 <p>{subtitleName}</p>
                 <div className="risk-badge" style={{ color: warnaStatus }}>
-                  Kerawanan {disasterName}: <strong>{labelStatus}</strong>
+                  {t(`Kerawanan ${disasterName}`, `${disasterName} susceptibility`)}: <strong>{labelStatus}</strong>
                 </div>
               </div>
             </RiskMap>
@@ -461,16 +507,16 @@ export default function DisasterDetailPage() {
           <div className="col-right summary-strip">
           <div className="summary-result">
           <div className="result-header">
-            <h3 className="section-title">Hasil Klasifikasi Kerawanan</h3>
+            <h3 className="section-title">{t('Hasil Klasifikasi Kerawanan', 'Susceptibility Classification')}</h3>
             <span style={{ color: themeColor, fontWeight: 600, fontSize: '14px' }}>{disasterName}</span>
           </div>
 
           <div className="classification-card" style={{ borderColor: warnaStatus }}>
-            {dataContoh && <span className="sample-tag">Data contoh</span>}
+            {dataContoh && <span className="sample-tag">{t('Data contoh', 'Sample data')}</span>}
             <h2>{targetName}</h2>
             <p>{subtitleName}</p>
             <div className="classification-score">
-              <span>{kecObj ? 'Kerawanan' : 'Kerawanan dominan'}</span>
+              <span>{kecObj ? t('Kerawanan', 'Susceptibility') : t('Kerawanan dominan', 'Dominant susceptibility')}</span>
               <div
                 className="score-badge"
                 style={{ backgroundColor: warnaStatus, color: kelasUtama === 'sedang' ? '#3b2a00' : '#fff' }}
@@ -483,8 +529,8 @@ export default function DisasterDetailPage() {
                 {['tinggi', 'sedang', 'rendah'].map((kelas) => (
                   <div key={kelas} className="class-breakdown-row">
                     <span className="legend-swatch" style={{ background: WARNA_KELAS[kelas] }} />
-                    <span>{LABEL_KELAS[kelas]}</span>
-                    <strong>{jumlahPerKelas[kelas]} kecamatan</strong>
+                    <span>{labelKelas(kelas, bahasa)}</span>
+                    <strong>{jumlahPerKelas[kelas]} {t('kecamatan', 'districts')}</strong>
                   </div>
                 ))}
               </div>
@@ -494,30 +540,30 @@ export default function DisasterDetailPage() {
           </div>
 
           <div className="region-stats">
-            <div className="stat-row"><span>Luas Wilayah</span> <strong>{formatLuas(luasKm2)}</strong></div>
+            <div className="stat-row"><span>{t('Luas Wilayah', 'Area')}</span> <strong>{formatLuas(luasKm2, bahasa)}</strong></div>
             <div className="stat-row"><span>{subWilayah[0]}</span> <strong>{subWilayah[1]}</strong></div>
-            <div className="stat-row"><span>Data Diperbarui</span> <strong>{TANGGAL_PEMBARUAN[disasterType] ?? 'Belum dicantumkan'}</strong></div>
+            <div className="stat-row"><span>{t('Data Diperbarui', 'Data Updated')}</span> <strong>{TANGGAL_PEMBARUAN[disasterType]?.replace('Desember', t('Desember', 'December')) ?? t('Belum dicantumkan', 'Not stated')}</strong></div>
           </div>
 
           <div className="factors-section">
-            <h3 className="section-title">Faktor yang Memengaruhi</h3>
+            <h3 className="section-title">{t('Faktor yang Memengaruhi', 'Contributing Factors')}</h3>
             {kecObj && !dataContoh && faktorList.length > 0 && (
-              <p className="factors-note">Persentase menunjukkan besarnya pengaruh tiap faktor terhadap hasil klasifikasi kecamatan ini (analisis SHAP).</p>
+              <p className="factors-note">{t('Persentase menunjukkan besarnya pengaruh tiap faktor terhadap hasil klasifikasi kecamatan ini (analisis SHAP).', 'Percentages show how much each factor influenced this district’s classification (SHAP analysis).')}</p>
             )}
             {!kecObj && faktorList.length > 0 && (
-              <p className="factors-note">Persentase kecamatan yang faktor utamanya sama.</p>
+              <p className="factors-note">{t('Persentase kecamatan yang faktor utamanya sama.', 'Share of districts with the same main factor.')}</p>
             )}
             {faktorList.length === 0 && (
               <p className="factors-note">
                 {isLongsor && dataCakupan.length > 0
-                  ? 'Tidak ada faktor yang menonjol di wilayah ini.'
-                  : 'Belum ada data faktor untuk wilayah ini.'}
+                  ? t('Tidak ada faktor yang menonjol di wilayah ini.', 'No factor stands out in this area.')
+                  : t('Belum ada data faktor untuk wilayah ini.', 'No factor data for this area yet.')}
               </p>
             )}
             {faktorList.map((f) => (
               <div className="factor-item" key={f.nama}>
                 <div className="factor-label">
-                  <span>{f.nama}</span>
+                  <span>{namaFaktor(f.nama, bahasa)}</span>
                   <strong>{f.persen}%</strong>
                 </div>
                 <div className="progress-bar-bg">
@@ -529,7 +575,7 @@ export default function DisasterDetailPage() {
           </div>
 
           <div className="mitigation-card" style={{ backgroundColor: palette.soft }}>
-            <h3 className="section-title">Yang Perlu Dilakukan: {disasterName}</h3>
+            <h3 className="section-title">{t('Yang Perlu Dilakukan', 'What to Do')}: {disasterName}</h3>
             <div className="mitigation-grid">
               {mitigasi.map(([judul, isi], i) => (
                 <div className="mitigation-item" key={judul}>
@@ -541,7 +587,7 @@ export default function DisasterDetailPage() {
                 </div>
               ))}
             </div>
-            <p className="emergency-line">Keadaan darurat? Hubungi <strong>112</strong> atau BPBD setempat.</p>
+            <p className="emergency-line">{t('Keadaan darurat? Hubungi', 'Emergency? Call')} <strong>112</strong> {t('atau BPBD setempat.', 'or your local BPBD.')}</p>
           </div>
         </div>
       </div>

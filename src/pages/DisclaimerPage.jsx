@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom';
 import './InfoPage.css';
+import { useBahasa } from '../data/bahasa.js';
+import DisclaimerEn from './en/DisclaimerEn.jsx';
 
 export default function DisclaimerPage() {
+  const { bahasa } = useBahasa();
+  if (bahasa === 'en') return <DisclaimerEn />;
+
   return (
     <div className="info-page">
       <section className="info-hero">

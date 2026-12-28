@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { WARNA_KELAS, TANGGAL_PEMBARUAN } from '../data/config.js';
 import './InfoPage.css';
+import { useBahasa } from '../data/bahasa.js';
+import MetodologiEn from './en/MetodologiEn.jsx';
 
 const KELAS = [
   { kelas: 'rendah', label: 'Rendah', rentang: 'sampai 0,38', arti: 'Kelompok skor terendah, mencakup 18% kecamatan. Banjir tetap bisa terjadi: sekitar 22% kecamatan di kelas ini pernah tercatat banjir.' },
@@ -17,6 +19,9 @@ const KELAS_LONGSOR = [
 ];
 
 export default function MetodologiPage() {
+  const { bahasa } = useBahasa();
+  if (bahasa === 'en') return <MetodologiEn />;
+
   return (
     <div className="info-page">
       <section className="info-hero">

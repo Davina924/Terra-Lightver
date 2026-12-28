@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import './Header.css';
+import { useBahasa } from '../data/bahasa.js';
 import logoBpbd from '../assets/logo_bpbd.png';
 import logoTerra from '../assets/logo_terra.png';
 import logoRDIB from '../assets/logo_rdib.jpeg';
 
 const MENU = [
-  { to: '/', label: 'Beranda', end: true },
-  { to: '/tentang', label: 'Tentang' },
-  { to: '/metodologi', label: 'Metodologi' },
-  { to: '/disclaimer', label: 'Disclaimer' },
+  { to: '/', label: 'Beranda', en: 'Home', end: true },
+  { to: '/tentang', label: 'Tentang', en: 'About' },
+  { to: '/metodologi', label: 'Metodologi', en: 'Methodology' },
+  { to: '/disclaimer', label: 'Disclaimer', en: 'Disclaimer' },
 ];
 
 export default function Header() {
+  const { bahasa, setBahasa, t } = useBahasa();
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [sudahScroll, setSudahScroll] = useState(false);
   const diBeranda = useLocation().pathname === '/';
@@ -31,8 +33,8 @@ export default function Header() {
     <>
     {/* Hanya tampil di HP, karena blok kanan header disembunyikan di sana */}
     <div className="header-attribution">
-      <span><img src={logoRDIB} alt="" />Lab RDIB · Departemen Sistem Informasi ITS</span>
-      <span><img src={logoBpbd} alt="" />Didampingi BPBD Jawa Timur</span>
+      <span><img src={logoRDIB} alt="" />{t('Lab RDIB · Departemen Sistem Informasi ITS', 'RDIB Lab · Information Systems, ITS')}</span>
+      <span><img src={logoBpbd} alt="" />{t('Didampingi BPBD Jawa Timur', 'Supported by BPBD East Java')}</span>
     </div>
     <header className={`header-container ${transparan ? 'is-transparent' : ''}`}>
       <div className="header-main">
@@ -56,7 +58,7 @@ export default function Header() {
         </button>
 
         <nav id="menu-utama" className={`header-nav ${menuTerbuka ? 'is-open' : ''}`} aria-label="Menu utama">
-          {MENU.map(({ to, label, end }) => (
+          {MENU.map(({ to, label, en, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -64,24 +66,31 @@ export default function Header() {
               className={({ isActive }) => `header-nav-link ${isActive ? 'is-active' : ''}`}
               onClick={() => setMenuTerbuka(false)}
             >
-              {label}
+              {t(label, en)}
             </NavLink>
           ))}
+          <div className="header-bahasa" role="group" aria-label={t('Pilih bahasa', 'Choose language')}>
+            {['id', 'en'].map((kode) => (
+              <button type="button" key={kode} aria-pressed={bahasa === kode} onClick={() => setBahasa(kode)}>
+                {kode.toUpperCase()}
+              </button>
+            ))}
+          </div>
         </nav>
 
         <div className="header-right">
           <div className="header-instansi">
             <img src={logoRDIB} alt="Logo Lab RDIB"/>
             <span>
-              <small>Tugas Akhir Lab RDIB</small>
-              <strong>Departemen Sistem Informasi ITS</strong>
+              <small>{t('Tugas Akhir Lab RDIB', 'RDIB Lab Final Project')}</small>
+              <strong>{t('Departemen Sistem Informasi ITS', 'Information Systems, ITS')}</strong>
             </span>
           </div>
           <div className="header-partner">
             <img src={logoBpbd} alt="Logo BPBD Jawa Timur" />
             <span>
-              <small>Dalam pendampingan</small>
-              <strong>BPBD Jawa Timur</strong>
+              <small>{t('Dalam pendampingan', 'Supported by')}</small>
+              <strong>{t('BPBD Jawa Timur', 'BPBD East Java')}</strong>
             </span>
           </div>
         </div>

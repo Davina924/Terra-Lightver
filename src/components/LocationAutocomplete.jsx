@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { cariLokasi } from '../data/routing.js';
 import './LocationAutocomplete.css';
+import { useBahasa } from '../data/bahasa.js';
 
 export default function LocationAutocomplete({
   label, value, onChange, onSelect, placeholder, sudahDipilih = false,
 }) {
+  const { t } = useBahasa();
   const [suggestions, setSuggestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -68,13 +70,16 @@ export default function LocationAutocomplete({
       {peringatan && (
         <small className="location-warning" role="alert">
           {peringatan.gagal
-            ? 'Pencarian lokasi sedang bermasalah. Coba lagi sebentar.'
-            : `"${peringatan.query}" tidak ditemukan di OpenStreetMap. Coba nama lain, nama jalan, atau nama kotanya.`}
+            ? t('Pencarian lokasi sedang bermasalah. Coba lagi sebentar.', 'Location search is having trouble. Try again shortly.')
+            : t(
+              `"${peringatan.query}" tidak ditemukan di OpenStreetMap. Coba nama lain, nama jalan, atau nama kotanya.`,
+              `"${peringatan.query}" was not found on OpenStreetMap. Try another name, a street name, or the city name.`,
+            )}
         </small>
       )}
       {open && (loading || visibleSuggestions.length > 0) && (
         <div className="location-suggestions" role="listbox">
-          {loading && <p className="location-suggestions-state">Mencari lokasi...</p>}
+          {loading && <p className="location-suggestions-state">{t('Mencari lokasi...', 'Searching locations...')}</p>}
           {!loading && visibleSuggestions.map((suggestion) => (
             <button
               type="button"

@@ -11,6 +11,8 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import './RiskMap.css';
 import { kategoriHujan } from '../data/weather.js';
 import { WARNA_KELAS, LABEL_KELAS } from '../data/config.js';
+import { useBahasa } from '../data/bahasa.js';
+import { labelKelas, namaHujan } from '../data/terjemahan.js';
 import { cariKoordinat, ambilRute } from '../data/routing.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
 
@@ -83,7 +85,7 @@ function ZoomKeWilayah({ fiturFokus, adaRute, ruang, layarPenuh }) {
   return null;
 }
 
-function TombolPusatkanPeta({ fiturFokus, ruang }) {
+function TombolPusatkanPeta({ fiturFokus, ruang, keterangan }) {
   const map = useMap();
 
   useEffect(() => {
@@ -95,8 +97,8 @@ function TombolPusatkanPeta({ fiturFokus, ruang }) {
       const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-center-control');
       button = L.DomUtil.create('button', 'map-center-button', container);
       button.type = 'button';
-      button.title = 'Pusatkan peta ke wilayah terpilih';
-      button.setAttribute('aria-label', 'Pusatkan peta ke wilayah terpilih');
+      button.title = keterangan;
+      button.setAttribute('aria-label', keterangan);
       button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path></svg>';
       button.addEventListener('click', centerMap);
       L.DomEvent.disableClickPropagation(container);
@@ -108,7 +110,7 @@ function TombolPusatkanPeta({ fiturFokus, ruang }) {
     control.addTo(map);
 
     return () => control.remove();
-  }, [map, fiturFokus, ruang]);
+  }, [map, fiturFokus, ruang, keterangan]);
 
   return null;
 }
@@ -127,6 +129,7 @@ export default function RiskMap({
   jenis, geo, kerawanan, kodeFokus, kodeTerpilih, dataContoh, children,
   showRoutePlanner = false, routeOnly = false, initialRoute = null, adaPanel = false, layarPenuh = false, titikWaspada = null,
 }) {
+  const { bahasa, t } = useBahasa();
   const ruang = adaPanel ? RUANG_BERPANEL : RUANG_BIASA;
   const [asal, setAsal] = useState('');
   const [tujuan, setTujuan] = useState('');
@@ -163,13 +166,15 @@ export default function RiskMap({
   const onEachFeature = (feature, layer) => {
     const nama = `<strong>${namaRapi(feature.properties.nama)}</strong>`;
     const data = kerawanan?.get(feature.properties.kode_kec);
-    const kelas = data ? `Kerawanan ${LABEL_KELAS[data.kelas] ?? data.kelas}` : 'Belum ada data';
+    const kelas = data
+      ? t(`Kerawanan ${labelKelas(data.kelas, bahasa)}`, `${labelKelas(data.kelas, bahasa)} susceptibility`)
+      : t('Belum ada data', 'No data yet');
     layer.bindTooltip(`${nama}<br/>${kelas}`, { sticky: true });
   };
 
   // key memaksa layer digambar ulang saat data / pilihan / sumber berubah
   const geoKey = [
-    jenis, geo?.features?.length ?? 0, kerawanan?.size ?? 0, kodeTerpilih ?? '', kerawanan ? 'ok' : 'x', kunciFokus,
+    jenis, geo?.features?.length ?? 0, kerawanan?.size ?? 0, kodeTerpilih ?? '', kerawanan ? 'ok' : 'x', kunciFokus, bahasa,
   ].join('-');
 
   const segmenRisiko = useMemo(() => {
@@ -211,7 +216,7 @@ export default function RiskMap({
         className="risk-map-canvas"
       >
         <ZoomControl position="topright" />
-        <TombolPusatkanPeta fiturFokus={fiturFokus} ruang={ruang} />
+        <TombolPusatkanPeta fiturFokus={fiturFokus} ruang={ruang} keterangan={t('Pusatkan peta ke wilayah terpilih', 'Center the map on the selected area')} />
         <FokuskanRute route={rute} layarPenuh={layarPenuh} ruang={adaPanel ? RUANG_RUTE_BERPANEL : RUANG_RUTE} />
 
         {/* Lapisan 1 (paling bawah): peta jalan */}
@@ -232,10 +237,10 @@ export default function RiskMap({
               pathOptions={{ color: '#0f766e', weight: 6, opacity: 0.9 }}
             />
             <Marker position={[rute.origin.lat, rute.origin.lon]} icon={IKON_LOKASI}>
-              <Popup>Asal: {rute.origin.label}</Popup>
+              <Popup>{t('Asal', 'Origin')}: {rute.origin.label}</Popup>
             </Marker>
             <Marker position={[rute.destination.lat, rute.destination.lon]} icon={IKON_LOKASI}>
-              <Popup>Tujuan: {rute.destination.label}</Popup>
+              <Popup>{t('Tujuan', 'Destination')}: {rute.destination.label}</Popup>
             </Marker>
             {titikWaspada ? titikWaspada.map((kecamatan) => (
               <CircleMarker
@@ -247,7 +252,10 @@ export default function RiskMap({
                 <Popup>
                   <strong>{kecamatan.namaLengkap}</strong>
                   <br />
-                  Rawan {jenis === 'longsor' ? 'longsor' : 'banjir'} tinggi, {kategoriHujan(kecamatan.mm)} {Math.round(kecamatan.mm)} mm
+                  {jenis === 'longsor'
+                    ? t('Rawan longsor tinggi', 'High landslide susceptibility')
+                    : t('Rawan banjir tinggi', 'High flood susceptibility')}
+                  , {namaHujan(kategoriHujan(kecamatan.mm), bahasa)} {Math.round(kecamatan.mm)} mm
                 </Popup>
               </CircleMarker>
             )) : segmenRisiko.map((segmen, index) => (
@@ -326,24 +334,24 @@ export default function RiskMap({
 
       {/* Legenda */}
       <div className="risk-map-legend">
-        <p className="legend-title">Tingkat kerawanan</p>
+        <p className="legend-title">{t('Tingkat kerawanan', 'Susceptibility level')}</p>
         {['tinggi', 'sedang', 'rendah'].map((kelas) => (
           <div key={kelas} className="legend-row">
             <span className="legend-swatch" style={{ background: WARNA_KELAS[kelas] }} />
-            {LABEL_KELAS[kelas]}
+            {labelKelas(kelas, bahasa)}
           </div>
         ))}
         <div className="legend-row">
           <span className="legend-swatch" style={{ background: WARNA_KELAS.kosong }} />
-          Belum ada data
+          {t('Belum ada data', 'No data yet')}
         </div>
         {titikWaspada?.length > 0 && (
           <div className="legend-row">
             <span className="legend-swatch legend-titik" style={{ background: WARNA_WASPADA }} />
-            Rawan tinggi dan hujan
+            {t('Rawan tinggi dan hujan', 'High susceptibility and rain')}
           </div>
         )}
-        {dataContoh && <p className="legend-note">Data contoh, bukan hasil model</p>}
+        {dataContoh && <p className="legend-note">{t('Data contoh, bukan hasil model', 'Sample data, not model results')}</p>}
       </div>
     </div>
   );

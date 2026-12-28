@@ -7,23 +7,25 @@ import { PAKAI_DATA_CONTOH } from '../data/config.js';
 import { cariKecamatanRute } from '../data/routeDistricts.js';
 import { alasanTanpaPrakiraan, ambilHujan, kategoriHujan } from '../data/weather.js';
 import './RoutePage.css';
+import { useBahasa } from '../data/bahasa.js';
+import { labelKelas, namaFaktor, namaHujan, pesan } from '../data/terjemahan.js';
 
-function buatRekomendasi({ jenis, hujan, jumlahTinggi, jumlahSedang }) {
+function buatRekomendasi({ jenis, hujan, jumlahTinggi, jumlahSedang, t }) {
   const tips = [];
   if (hujan && jumlahTinggi > 0) {
-    tips.push('Pertimbangkan untuk berangkat pagi hari dan hindari perjalanan malam hari saat hujan di wilayah dengan kerawanan tinggi.');
+    tips.push(t('Pertimbangkan untuk berangkat pagi hari dan hindari perjalanan malam hari saat hujan di wilayah dengan kerawanan tinggi.', 'Consider leaving in the morning and avoid night travel in rain through high-susceptibility areas.'));
   }
   if (jenis === 'longsor' && jumlahTinggi + jumlahSedang > 0) {
-    tips.push('Waspadai retakan tanah, pohon miring, atau material jatuh di tebing sepanjang jalan. Jangan berhenti di bawah lereng curam.');
+    tips.push(t('Waspadai retakan tanah, pohon miring, atau material jatuh di tebing sepanjang jalan. Jangan berhenti di bawah lereng curam.', 'Watch for ground cracks, leaning trees, or falling debris on roadside slopes. Do not stop below steep slopes.'));
   }
   if (jenis === 'banjir' && jumlahTinggi + jumlahSedang > 0) {
-    tips.push('Jangan menerobos genangan yang kedalamannya tidak diketahui. Siapkan rute alternatif bila jalan utama tergenang.');
+    tips.push(t('Jangan menerobos genangan yang kedalamannya tidak diketahui. Siapkan rute alternatif bila jalan utama tergenang.', 'Do not drive through water of unknown depth. Plan another route in case the main road floods.'));
   }
   if (hujan || jumlahTinggi > 0) {
-    tips.push('Pantau prakiraan cuaca BMKG sebelum berangkat dan tunda perjalanan bila ada peringatan hujan lebat.');
+    tips.push(t('Pantau prakiraan cuaca BMKG sebelum berangkat dan tunda perjalanan bila ada peringatan hujan lebat.', 'Check the BMKG forecast before leaving and postpone if there is a heavy rain warning.'));
   }
   if (tips.length === 0) {
-    tips.push('Jalur ini relatif aman dari sisi kerawanan. Tetap periksa kondisi cuaca dan lalu lintas sebelum berangkat.');
+    tips.push(t('Jalur ini relatif aman dari sisi kerawanan. Tetap periksa kondisi cuaca dan lalu lintas sebelum berangkat.', 'This route has relatively low susceptibility. Still check the weather and traffic before leaving.'));
   }
   return tips;
 }
@@ -32,6 +34,8 @@ export default function RoutePage() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const route = state?.route;
+  const { bahasa, t } = useBahasa();
+  const lokal = bahasa === 'en' ? 'en-GB' : 'id-ID';
   const [jenis, setJenis] = useState('banjir');
   const [geo, setGeo] = useState(null);
   const [kerawanan, setKerawanan] = useState({});
@@ -143,43 +147,55 @@ export default function RoutePage() {
     .filter((kecamatan) => kecamatan.data?.kelas === 'tinggi' && kecamatan.mm >= 20)
     .map((kecamatan) => ({ ...kecamatan, namaLengkap: namaLengkap(kecamatan) }));
   const hujan = Boolean(terderas && terderas.mm >= 20);
-  const formatTanggal = (nilai) => new Date(`${nilai}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'long' });
-  const namaBencana = jenis === 'longsor' ? 'tanah longsor' : 'banjir';
+  const formatTanggal = (nilai) => new Date(`${nilai}T00:00`).toLocaleDateString(lokal, { dateStyle: 'long' });
+  const namaBencana = jenis === 'longsor' ? t('tanah longsor', 'landslide') : t('banjir', 'flood');
+  const namaPendek = jenis === 'longsor' ? t('longsor', 'landslide') : t('banjir', 'flood');
 
   let kalimatHujan = '';
   let waspada = null;
-  let labelHujan = 'Prakiraan hujan';
+  let labelHujan = t('Prakiraan hujan', 'Rain forecast');
   if (tanpaPrakiraan?.jenis === 'belum') {
-    kalimatHujan = `Prakiraan hujan untuk tanggal ini belum tersedia. Cek lagi mulai ${formatTanggal(tanpaPrakiraan.mulai)}.`;
-    labelHujan = 'Belum ada prakiraan';
+    kalimatHujan = t(
+      `Prakiraan hujan untuk tanggal ini belum tersedia. Cek lagi mulai ${formatTanggal(tanpaPrakiraan.mulai)}.`,
+      `No rain forecast for this date yet. Check again from ${formatTanggal(tanpaPrakiraan.mulai)}.`,
+    );
+    labelHujan = t('Belum ada prakiraan', 'No forecast yet');
   } else if (tanpaPrakiraan?.jenis === 'lewat') {
-    kalimatHujan = 'Tanggal ini sudah lewat, sehingga prakiraan hujan tidak ditampilkan.';
-    labelHujan = 'Sudah lewat';
+    kalimatHujan = t('Tanggal ini sudah lewat, sehingga prakiraan hujan tidak ditampilkan.', 'This date has passed, so no rain forecast is shown.');
+    labelHujan = t('Sudah lewat', 'Date passed');
   } else if (hasilSiap && (prakiraan.gagal || !terderas)) {
-    kalimatHujan = 'Prakiraan hujan sedang tidak bisa dimuat. Coba lagi sebentar.';
-    labelHujan = 'Gagal dimuat';
+    kalimatHujan = t('Prakiraan hujan sedang tidak bisa dimuat. Coba lagi sebentar.', 'The rain forecast cannot be loaded right now. Try again shortly.');
+    labelHujan = t('Gagal dimuat', 'Failed to load');
   } else if (terderas) {
-    labelHujan = kategoriHujan(terderas.mm).replace(/^./, (huruf) => huruf.toUpperCase());
+    labelHujan = namaHujan(kategoriHujan(terderas.mm), bahasa).replace(/^./, (huruf) => huruf.toUpperCase());
     kalimatHujan = terderas.mm < 0.5
-      ? 'Tidak diperkirakan hujan di kecamatan yang dilewati.'
-      : `Hujan paling deras di rute: ${namaLengkap(terderas)}, ${Math.round(terderas.mm)} mm (${kategoriHujan(terderas.mm)}).`;
+      ? t('Tidak diperkirakan hujan di kecamatan yang dilewati.', 'No rain is expected in the districts along the route.')
+      : t(
+        `Hujan paling deras di rute: ${namaLengkap(terderas)}, ${Math.round(terderas.mm)} mm (${kategoriHujan(terderas.mm)}).`,
+        `Heaviest rain on the route: ${namaLengkap(terderas)}, ${Math.round(terderas.mm)} mm (${namaHujan(kategoriHujan(terderas.mm), bahasa)}).`,
+      );
     if (rawanDanHujan.length > 0) {
       const utama = rawanDanHujan[0];
       const lainnya = rawanDanHujan.length - 1;
       // Sudah ada peringatan: kalimat "paling deras" tidak ditampilkan supaya tidak ada dua nama yang membingungkan
-      kalimatHujan = lainnya > 0 ? `${lainnya} kecamatan lain juga perlu diwaspadai, lihat titik biru di peta.` : '';
+      kalimatHujan = lainnya > 0
+        ? t(`${lainnya} kecamatan lain juga perlu diwaspadai, lihat titik biru di peta.`, `${lainnya} other district(s) also need caution, see the blue dots on the map.`)
+        : '';
       waspada = {
-        judul: `Waspadai ${utama.namaLengkap}`,
-        alasan: `Rawan ${namaBencana} tinggi, diperkirakan ${kategoriHujan(utama.mm)} (${Math.round(utama.mm)} mm).`,
+        judul: t(`Waspadai ${utama.namaLengkap}`, `Use caution in ${utama.namaLengkap}`),
+        alasan: t(
+          `Rawan ${namaBencana} tinggi, diperkirakan ${kategoriHujan(utama.mm)} (${Math.round(utama.mm)} mm).`,
+          `High ${namaBencana} susceptibility, ${namaHujan(kategoriHujan(utama.mm), bahasa)} expected (${Math.round(utama.mm)} mm).`,
+        ),
       };
     }
   } else if (tanggal) {
-    kalimatHujan = 'Memuat prakiraan hujan...';
+    kalimatHujan = t('Memuat prakiraan hujan...', 'Loading rain forecast...');
   }
   const jumlahTinggi = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'tinggi').length;
   const jumlahSedang = kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === 'sedang').length;
   const rekomendasi = buatRekomendasi({
-    jenis, hujan, jumlahTinggi, jumlahSedang,
+    jenis, hujan, jumlahTinggi, jumlahSedang, t,
   });
   const jumlahKelas = (kelas) => kecamatanRute.filter((kecamatan) => kecamatan.data?.kelas === kelas).length;
   // Sorotan: kecamatan berkerawanan tinggi dengan skor model paling besar
@@ -190,8 +206,8 @@ export default function RoutePage() {
   if (!route) {
     return (
       <main className="route-page route-empty">
-        <h1>Rute belum dipilih</h1>
-        <button type="button" onClick={() => navigate('/')}>Kembali ke halaman depan</button>
+        <h1>{t('Rute belum dipilih', 'No route selected')}</h1>
+        <button type="button" onClick={() => navigate('/')}>{t('Kembali ke halaman depan', 'Back to home page')}</button>
       </main>
     );
   }
@@ -199,9 +215,9 @@ export default function RoutePage() {
   return (
     <main className={`route-page${layarPenuh ? ' rute-penuh' : ''}${panelTampil ? '' : ' panel-sembunyi'}`}>
       <header className="route-page-header">
-        <button type="button" className="route-back" onClick={() => navigate('/')}>❮ Kembali</button>
+        <button type="button" className="route-back" onClick={() => navigate('/')}>❮ {t('Kembali', 'Back')}</button>
         <div>
-          <p className="route-kicker">Analisis perjalanan</p>
+          <p className="route-kicker">{t('Analisis perjalanan', 'Trip analysis')}</p>
           <h1>{route.origin.label.split(',')[0]} <span>→</span> {route.destination.label.split(',')[0]}</h1>
         </div>
         <div className="route-header-actions">
@@ -211,9 +227,9 @@ export default function RoutePage() {
             aria-expanded={sedangUbah}
             onClick={() => setSedangUbah((buka) => !buka)}
           >
-            Ubah perjalanan
+            {t('Ubah perjalanan', 'Edit trip')}
           </button>
-          <a href={routeGoogleUrl} target="_blank" rel="noreferrer" className="route-google-button">Buka Google Maps ↗</a>
+          <a href={routeGoogleUrl} target="_blank" rel="noreferrer" className="route-google-button">{t('Buka Google Maps ↗', 'Open Google Maps ↗')}</a>
         </div>
       </header>
 
@@ -231,12 +247,25 @@ export default function RoutePage() {
       {/* HP: hasil dalam kalimat lengkap di bawah judul */}
       {kecamatanRute.length > 0 && (
         <div className="route-ringkas">
-          <div className="route-risk-switch" role="group" aria-label="Pilih jenis bencana">
-            <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>Banjir</button>
-            <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>
+          <div className="route-risk-switch" role="group" aria-label={t('Pilih jenis bencana', 'Choose hazard type')}>
+            <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>{t('Banjir', 'Flood')}</button>
+            <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>{t('Longsor', 'Landslide')}</button>
           </div>
           <p>
-            {jumlahTinggi + jumlahSedang > 0 ? (
+            {bahasa === 'en' ? (
+              jumlahTinggi + jumlahSedang > 0 ? (
+                <>
+                  This route passes{' '}
+                  {jumlahTinggi > 0 && <b className="tinggi">{jumlahTinggi} district(s) with high {namaPendek} susceptibility</b>}
+                  {jumlahTinggi > 0 && jumlahSedang > 0 && ' and '}
+                  {jumlahSedang > 0 && (jumlahTinggi > 0
+                    ? `${jumlahSedang} moderate`
+                    : <b className="sedang">{jumlahSedang} district(s) with moderate {namaPendek} susceptibility</b>)}
+                  .
+                </>
+              ) : `This route passes no district with high or moderate ${namaPendek} susceptibility.`
+            ) : (
+            jumlahTinggi + jumlahSedang > 0 ? (
               <>
                 Rute ini melewati{' '}
                 {jumlahTinggi > 0 && <b className="tinggi">{jumlahTinggi} kecamatan rawan {jenis === 'longsor' ? 'longsor' : 'banjir'} tinggi</b>}
@@ -248,14 +277,15 @@ export default function RoutePage() {
               </>
             ) : (
               `Rute ini tidak melewati kecamatan rawan ${jenis === 'longsor' ? 'longsor' : 'banjir'} tinggi atau sedang.`
+            )
             )}
           </p>
           {(kalimatHujan || waspada) && (
             <p className="route-hujan-hp">
               {waspada && <><b className="route-waspada">{waspada.judul}</b> {waspada.alasan}<br /></>}
-              <b>Prakiraan hujan {formatTanggal(tanggal)}.</b> {kalimatHujan}
+              <b>{t('Prakiraan hujan', 'Rain forecast,')} {formatTanggal(tanggal)}.</b> {kalimatHujan}
               <small>
-                Sumber: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, kategori hujan BMKG.
+                {t('Sumber', 'Source')}: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, {t('kategori hujan BMKG.', 'BMKG rain categories.')}
               </small>
             </p>
           )}
@@ -264,7 +294,7 @@ export default function RoutePage() {
             className="route-ringkas-link"
             onClick={() => document.querySelector('.route-side')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
           >
-            Lihat daftar kecamatan
+            {t('Lihat daftar kecamatan', 'See district list')}
           </button>
         </div>
       )}
@@ -274,11 +304,11 @@ export default function RoutePage() {
           <div className="route-map-tools">
             {layarPenuh && (
               <button type="button" onClick={() => setPanelTampil((tampil) => !tampil)}>
-                {panelTampil ? 'Sembunyikan panel' : 'Tampilkan panel'}
+                {panelTampil ? t('Sembunyikan panel', 'Hide panel') : t('Tampilkan panel', 'Show panel')}
               </button>
             )}
             <button type="button" onClick={() => { setLayarPenuh((penuh) => !penuh); setPanelTampil(true); }}>
-              {layarPenuh ? '✕ Keluar layar penuh' : '⛶ Layar penuh'}
+              {layarPenuh ? t('✕ Keluar layar penuh', '✕ Exit full screen') : t('⛶ Layar penuh', '⛶ Full screen')}
             </button>
           </div>
           <RiskMap
@@ -299,7 +329,7 @@ export default function RoutePage() {
         </div>
 
           <div className="route-panel route-recommendation route-tips">
-            <h2>Rekomendasi perjalanan</h2>
+            <h2>{t('Rekomendasi perjalanan', 'Travel recommendations')}</h2>
             <ul>
               {rekomendasi.map((tip) => <li key={tip}>{tip}</li>)}
             </ul>
@@ -307,11 +337,11 @@ export default function RoutePage() {
 
         <aside className="route-side">
         <div className="route-metrics">
-          <div className="route-metric"><strong>{(route.distance / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} km</strong><span>jarak berkendara</span></div>
-          <div className="route-metric"><strong>± {Math.round(route.duration / 60)} menit</strong><span>perkiraan waktu</span></div>
+          <div className="route-metric"><strong>{(route.distance / 1000).toLocaleString(lokal, { maximumFractionDigits: 1 })} km</strong><span>{t('jarak berkendara', 'driving distance')}</span></div>
+          <div className="route-metric"><strong>± {Math.round(route.duration / 60)} {t('menit', 'min')}</strong><span>{t('perkiraan waktu', 'estimated time')}</span></div>
           {route.departureDate && (
             <div className="route-metric">
-              <strong>{new Date(`${route.departureDate}T00:00`).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</strong>
+              <strong>{new Date(`${route.departureDate}T00:00`).toLocaleDateString(lokal, { dateStyle: 'medium' })}</strong>
               <span>{labelHujan}</span>
             </div>
           )}
@@ -319,7 +349,7 @@ export default function RoutePage() {
 
           {(kalimatHujan || waspada) && (
             <div className="route-panel route-hujan">
-              <h2>Prakiraan hujan {formatTanggal(tanggal)}</h2>
+              <h2>{t('Prakiraan hujan', 'Rain forecast,')} {formatTanggal(tanggal)}</h2>
               {waspada && (
                 <p>
                   <strong className="route-waspada">{waspada.judul}</strong>
@@ -328,54 +358,55 @@ export default function RoutePage() {
               )}
               {kalimatHujan && <p>{kalimatHujan}</p>}
               <small>
-                Sumber: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, kategori hujan BMKG.
-                Prakiraan dapat berubah, cek lagi menjelang berangkat.
+                {t('Sumber', 'Source')}: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>, {t('kategori hujan BMKG.', 'BMKG rain categories.')}{' '}
+                {t('Prakiraan dapat berubah, cek lagi menjelang berangkat.', 'Forecasts can change, so check again before leaving.')}
               </small>
             </div>
           )}
 
           <div className="route-panel">
             <div className="route-panel-head">
-              <h2>Rekap kerawanan jalur</h2>
-              <div className="route-risk-switch" role="group" aria-label="Pilih jenis bencana">
-                <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>Banjir</button>
-                <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>Longsor</button>
+              <h2>{t('Rekap kerawanan jalur', 'Route susceptibility summary')}</h2>
+              <div className="route-risk-switch" role="group" aria-label={t('Pilih jenis bencana', 'Choose hazard type')}>
+                <button type="button" className={jenis === 'banjir' ? 'active' : ''} onClick={() => setJenis('banjir')}>{t('Banjir', 'Flood')}</button>
+                <button type="button" className={jenis === 'longsor' ? 'active' : ''} onClick={() => setJenis('longsor')}>{t('Longsor', 'Landslide')}</button>
               </div>
             </div>
             <p className="route-asumsi">
-              Rute dihitung untuk perjalanan mobil melalui jalan darat, termasuk penyeberangan feri jika ada.
-              TERRA memakai rute utama dari data OpenStreetMap sehingga hasilnya dapat berbeda dari Google Maps.
-              Kemacetan dan penutupan jalan tidak diperhitungkan.
+              {t(
+                'Rute dihitung untuk perjalanan mobil melalui jalan darat, termasuk penyeberangan feri jika ada. TERRA memakai rute utama dari data OpenStreetMap sehingga hasilnya dapat berbeda dari Google Maps. Kemacetan dan penutupan jalan tidak diperhitungkan.',
+                'The route is calculated for car travel by road, including ferry crossings if any. TERRA uses the main route from OpenStreetMap data, so it may differ from Google Maps. Traffic and road closures are not considered.',
+              )}
             </p>
-            {!geoRute && !dataError && <p className="route-summary-note">Memuat kecamatan yang dilewati rute...</p>}
-            {dataError && <p className="route-sample-note" role="alert">{dataError}</p>}
+            {!geoRute && !dataError && <p className="route-summary-note">{t('Memuat kecamatan yang dilewati rute...', 'Loading districts along the route...')}</p>}
+            {dataError && <p className="route-sample-note" role="alert">{pesan(dataError, bahasa)}</p>}
             {geo && kecamatanRute.length === 0 && (
-              <p className="route-summary-note">Belum menemukan irisan jalur dengan batas kecamatan.</p>
+              <p className="route-summary-note">{t('Belum menemukan irisan jalur dengan batas kecamatan.', 'No district boundaries intersect this route yet.')}</p>
             )}
             {kecamatanRute.length > 0 && (
               <>
-                <p className="route-summary-note">Melewati {kecamatanRute.length} kecamatan</p>
+                <p className="route-summary-note">{t('Melewati', 'Passes')} {kecamatanRute.length} {t('kecamatan', 'districts')}</p>
                 <div className="route-risk-counts">
                   {['tinggi', 'sedang', 'rendah'].map((kelas) => (
                     <div key={kelas} className={`route-risk-count route-risk-count-${kelas}`}>
                       <strong>{jumlahKelas(kelas)}</strong>
-                      <span>{kelas}</span>
+                      <span>{labelKelas(kelas, bahasa).toLowerCase()}</span>
                     </div>
                   ))}
                 </div>
-                <h3 className="route-subtitle">Paling perlu diwaspadai</h3>
+                <h3 className="route-subtitle">{t('Paling perlu diwaspadai', 'Needs the most caution')}</h3>
                 {palingRawan.length === 0 && (
-                  <p className="route-summary-note">Tidak ada kecamatan berkerawanan tinggi di jalur ini.</p>
+                  <p className="route-summary-note">{t('Tidak ada kecamatan berkerawanan tinggi di jalur ini.', 'No high-susceptibility districts on this route.')}</p>
                 )}
                 {palingRawan.map((kecamatan) => (
                   <div className="route-danger-item" key={kecamatan.kode}>
                     <strong>{[kecamatan.nama, wilayah.get(kecamatan.kode)].filter(Boolean).join(', ')}</strong>
-                    <span>{kecamatan.data.faktor?.slice(0, 2).map((faktor) => faktor.nama).join(', ') || 'Tidak ada faktor yang menonjol'}</span>
+                    <span>{kecamatan.data.faktor?.slice(0, 2).map((faktor) => namaFaktor(faktor.nama, bahasa)).join(', ') || t('Tidak ada faktor yang menonjol', 'No factor stands out')}</span>
                   </div>
                 ))}
               </>
             )}
-            {PAKAI_DATA_CONTOH[jenis] && <p className="route-sample-note">Data kerawanan yang tampil masih data contoh.</p>}
+            {PAKAI_DATA_CONTOH[jenis] && <p className="route-sample-note">{t('Data kerawanan yang tampil masih data contoh.', 'The susceptibility data shown is sample data.')}</p>}
           </div>
 
 
@@ -392,7 +423,7 @@ export default function RoutePage() {
                 if (!detailTerbuka) requestAnimationFrame(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }));
               }}
             >
-              <span>{detailTerbuka ? 'Sembunyikan detail' : `Lihat detail ${kecamatanRute.length} kecamatan`}</span>
+              <span>{detailTerbuka ? t('Sembunyikan detail', 'Hide details') : t(`Lihat detail ${kecamatanRute.length} kecamatan`, `See details of ${kecamatanRute.length} districts`)}</span>
               <span aria-hidden="true">{detailTerbuka ? '▲' : '▼'}</span>
             </button>
             {detailTerbuka && (
@@ -403,14 +434,16 @@ export default function RoutePage() {
                     <div>
                       <strong>{kecamatan.nama}</strong>
                       <small className={`route-district-class route-district-class-${kecamatan.data?.kelas ?? 'kosong'}`}>
-                        Kerawanan {kecamatan.data?.kelas ?? 'belum ada data'}
+                        {kecamatan.data?.kelas
+                          ? t(`Kerawanan ${kecamatan.data.kelas}`, `${labelKelas(kecamatan.data.kelas, bahasa)} susceptibility`)
+                          : t('Kerawanan belum ada data', 'No susceptibility data')}
                       </small>
                       {jenis === 'longsor' && kecamatan.data?.faktor?.length === 0 && (
-                        <small className="route-district-factors">Tidak ada faktor yang menonjol</small>
+                        <small className="route-district-factors">{t('Tidak ada faktor yang menonjol', 'No factor stands out')}</small>
                       )}
                       {kecamatan.data?.faktor?.length > 0 && (
                         <small className="route-district-factors">
-                          {kecamatan.data.faktor.slice(0, 2).map((faktor) => faktor.nama).join(', ')}
+                          {kecamatan.data.faktor.slice(0, 2).map((faktor) => namaFaktor(faktor.nama, bahasa)).join(', ')}
                         </small>
                       )}
                     </div>

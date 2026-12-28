@@ -360,3 +360,13 @@
     display: none;
   }
 }
+
+.header-bahasa { display: flex; align-items: center; margin-left: 8px; }
+.header-bahasa button { padding: 4px 8px; border: 0; background: none; color: #61756a; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.header-bahasa button + button { border-left: 1px solid #c9ddd0; }
+.header-bahasa button[aria-pressed='true'] { color: #176b4f; font-weight: 800; }
+
+@media (max-width: 860px) {
+  .header-bahasa { margin: 0; padding: 12px 12px; justify-content: flex-start; }
+  .header-bahasa button { font-size: 16px; padding: 4px 10px; }
+}
